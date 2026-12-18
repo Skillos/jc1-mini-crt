@@ -24,6 +24,8 @@
 #include "../../ui/sun.h"
 #include "../../ui/zones.h"
 #include "../../engine/config.h"
+#include "../../engine/mytypes.h"
+#include "../../engine/events.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,6 +50,8 @@ static Settings pending;        // queued changes
 static int pendingFlags = 0;
 static int shownStory = 0;              // story day for the web page, 0 = not read yet
 static uint32_t storyReadAt = 0;
+static EvSpeed speedLast, speedShown;   // Johnny's speed: totals 30 s ago, values of the last 30 s
+static uint32_t speedAt = 0;
 static time_t pendingTime;
 
 
@@ -82,6 +86,25 @@ int webApply(Settings *s)
         flags &= ~P_STORY;                  // no setting, nothing to save
         cfgStoryReset();
         shownStory = 0;
+    }
+    // Johnny's speed every 30 s: difference to the last totals, also to the log
+    if (ms - speedAt > 30000) {
+        EvSpeed now, d;
+        eventsSpeed(&now);
+        d.frames = now.frames - speedLast.frames;
+        d.late = now.late - speedLast.late;
+        d.wantedMs = now.wantedMs - speedLast.wantedMs;
+        d.actualMs = now.actualMs - speedLast.actualMs;
+        d.workMs = now.workMs - speedLast.workMs;
+        if (d.frames && d.actualMs)
+            ESP_LOGI(TAG, "Johnny speed %u %%, %u of %u frames late, work %u ms per frame",
+                     (unsigned) (100 * d.wantedMs / d.actualMs), (unsigned) d.late,
+                     (unsigned) d.frames, (unsigned) (d.workMs / d.frames));
+        xSemaphoreTake(lock, portMAX_DELAY);
+        speedShown = d;
+        xSemaphoreGive(lock);
+        speedLast = now;
+        speedAt = ms;
     }
     if (!shownStory || ms - storyReadAt > 10000) {
         int d = cfgStoryDay();
@@ -150,6 +173,7 @@ static esp_err_t getStatus(httpd_req_t *req)
     xSemaphoreTake(lock, portMAX_DELAY);
     Settings s = shown;
     int story = shownStory;
+    EvSpeed sp = speedShown;
     xSemaphoreGive(lock);
 
     char wifi[48];
@@ -186,6 +210,11 @@ static esp_err_t getStatus(httpd_req_t *req)
         (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
         (unsigned) heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM));
     CAT(",\"story_day\":%d", story);
+    // speed in per mille, -1 without Johnny in the last 30 s
+    CAT(",\"speed\":%d,\"frames\":%u,\"late\":%u,\"work\":%u",
+        sp.frames && sp.actualMs ? (int) (1000ull * sp.wantedMs / sp.actualMs) : -1,
+        (unsigned) sp.frames, (unsigned) sp.late,
+        sp.frames ? (unsigned) (sp.workMs / sp.frames) : 0);
     CAT(",\"night\":%d,\"time\":%lld,\"wifi\":",
         nightBySetting(s.realDayCycle, now), (long long) now);
     jsonStr(buf, SIZE, wifi);

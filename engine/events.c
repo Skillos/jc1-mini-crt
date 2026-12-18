@@ -19,6 +19,8 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
+ *  JC-1 Mini CRT changes (2026): speed measurement in eventsWaitTick() (only
+ *  counting, changes no behaviour), read with eventsSpeed().
  */
 
 #include <stdlib.h>
@@ -37,6 +39,8 @@ static int maxSpeed = 0;
 static int oneFrame = 0;
 
 int evHotKeysEnabled = 0;
+
+static EvSpeed speed;               // JC-1 Mini CRT: totals since start
 
 
 static void eventsProcessEvents()
@@ -102,6 +106,9 @@ void eventsWaitTick(uint16 delay)
     delay *= 20;
     oneFrame = 0;
 
+    // JC-1 Mini CRT: work since the last frame (scripts, layers, display)
+    uint32 work = platTicks() - lastTicks;
+
     eventsProcessEvents();
 
     while ((paused && !oneFrame)
@@ -110,5 +117,24 @@ void eventsWaitTick(uint16 delay)
         eventsProcessEvents();
     }
 
-    lastTicks = platTicks();
+    // JC-1 Mini CRT: count the speed. More than 1 s off means the engine was halted
+    // (screensaver, settings, pause): do not count.
+    uint32 now = platTicks();
+    uint32 actual = now - lastTicks;
+    if (!paused && !maxSpeed && actual < (uint32) delay + 1000) {
+        speed.frames++;
+        speed.wantedMs += delay;
+        speed.actualMs += actual;
+        speed.workMs   += work;
+        if (work > delay)
+            speed.late++;
+    }
+
+    lastTicks = now;
+}
+
+
+void eventsSpeed(EvSpeed *out)
+{
+    *out = speed;
 }

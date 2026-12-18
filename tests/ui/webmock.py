@@ -19,6 +19,7 @@ status = {
     'timezone': 'Europe/Berlin', 'timezones': ['UTC', 'Europe/Berlin', 'America/New_York'],
     'audio': 'ready', 'memory': 57000, 'psram': 3000000, 'psramblock': 2000000,
     'night': 0, 'time': 0, 'wifi': 'mock server', 'story_day': 3,
+    'speed': 968, 'frames': 370, 'late': 4, 'work': 31,
 }
 
 

@@ -26,3 +26,12 @@ extern int evHotKeysEnabled;
 void eventsInit();
 void eventsWaitTick(uint16 delay);
 
+/* JC-1 Mini CRT: speed measurement, totals since start. wantedMs: frame times
+ * from the scripts, actualMs: time actually passed, workMs: of that, work
+ * (scripts, layers, display), late: frames whose work took longer
+ * than planned. Speed = wantedMs / actualMs. */
+typedef struct {
+    uint32 frames, late, wantedMs, actualMs, workMs;
+} EvSpeed;
+void eventsSpeed(EvSpeed *out);
+

@@ -10,7 +10,7 @@
  *    JC_HASH=file         one line "frame number checksum" per frame
  *    JC_DUMP_DIR=folder   save frames as PPM files ...
  *    JC_DUMP_EVERY=n      ... every n-th frame (default 1)
- *    JC_STATS=1           print memory statistics on exit
+ *    JC_STATS=1           print memory and speed statistics on exit
  *    JC_PANEL=1           image rotated as on the 480x640 panel of the
  *                         ESP32 board (preview only)
  *    JC_SCALE=n           window magnification
@@ -37,6 +37,7 @@
 #include "../../ui/zones.h"
 #include "../../ui/crt.h"
 #include "../../engine/config.h"
+#include "../../engine/events.h"
 
 static SDL_Window   *window   = NULL;
 static SDL_Renderer *renderer = NULL;
@@ -91,6 +92,12 @@ static void printStats(void)
         fprintf(stderr, "virtual time: %u min\n", virtualTime / 60000);
     fprintf(stderr, "heap at start (resources loaded): %zu KB\n", heapBase / 1024);
     fprintf(stderr, "heap peak while playing:          %zu KB\n", heapPeak / 1024);
+    EvSpeed sp;
+    eventsSpeed(&sp);
+    if (sp.frames && sp.actualMs)
+        fprintf(stderr, "speed: %.1f %% (%u frames, %u late, work %.1f ms per frame)\n",
+                100.0 * sp.wantedMs / sp.actualMs, sp.frames, sp.late,
+                (double) sp.workMs / sp.frames);
 }
 
 
