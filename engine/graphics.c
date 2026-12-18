@@ -31,6 +31,14 @@
  *  Transparent layers are skipped 4 pixels at a time (on the
  *  ESP32 they are in PSRAM), grUpdateDisplay() measures composing and
  *  display for the speed measurement (eventsAddParts).
+ *  Changed areas: every layer of the picture remembers where it was
+ *  drawn on since the last frame (dirty) and where anything lies at all
+ *  (content). grUpdateDisplay() only recomposes this rectangle and
+ *  reports it via platPresentArea(). Outside, the result is the same
+ *  as in the previous frame (same layers and order, blitting the same
+ *  pixels again changes nothing), so it stays pixel identical.
+ *  On the PC, JC_CHECK_AREA=1 checks every frame against the full
+ *  composition.
  */
 
 #include <stdio.h>
@@ -52,6 +60,15 @@ static uint8 grIsKey[256];                    // transparent colour indices
 static GrLayer *grScreen = NULL;              // replaces the window surface
 static GrLayer *grSavedZonesLayer = NULL;
 
+static GrBox grPending;                       // recompose (freed layers, fade out)
+static GrBox grArea;                          // for platPresentArea()
+static int grCheckArea = 0;                   // JC_CHECK_AREA
+
+#define GR_MAX_LIST (MAX_TTM_THREADS + 3)
+static const GrLayer *grPrevList[GR_MAX_LIST];  // layers of the previous frame
+static GrBox grPrevContent[GR_MAX_LIST];
+static int grPrevCount = 0;
+
 GrLayer *grBackgroundSfc = NULL;
 
 int grDx = 0;
@@ -64,6 +81,41 @@ int grUpdateDelay = 0;
  *  Basic layer functions (replacement for SDL_Surface)
  * --------------------------------------------------------------------- */
 
+static const GrBox grEmpty = { 0, 0, 0, 0 };
+static const GrBox grFull  = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
+
+
+static void grBoxAdd(GrBox *b, int x0, int y0, int x1, int y1)
+{
+    if (x0 >= x1 || y0 >= y1)
+        return;
+    if (b->x0 >= b->x1) {
+        b->x0 = x0; b->y0 = y0; b->x1 = x1; b->y1 = y1;
+        return;
+    }
+    if (x0 < b->x0) b->x0 = x0;
+    if (y0 < b->y0) b->y0 = y0;
+    if (x1 > b->x1) b->x1 = x1;
+    if (y1 > b->y1) b->y1 = y1;
+}
+
+
+static void grBoxUnion(GrBox *b, const GrBox *o)
+{
+    grBoxAdd(b, o->x0, o->y0, o->x1, o->y1);
+}
+
+
+// An area of a layer was written
+static inline void grMark(GrLayer *l, int x0, int y0, int x1, int y1)
+{
+    if (l->track) {
+        grBoxAdd(&l->dirty, x0, y0, x1, y1);
+        grBoxAdd(&l->content, x0, y0, x1, y1);
+    }
+}
+
+
 static GrLayer *grAllocLayer(int w, int h, int hasKey, uint8 fill)
 {
     GrLayer *l = safe_malloc(sizeof(GrLayer));
@@ -72,7 +124,21 @@ static GrLayer *grAllocLayer(int w, int h, int hasKey, uint8 fill)
     l->h = h;
     l->hasKey = hasKey;
     l->clipX = 0; l->clipY = 0; l->clipW = w; l->clipH = h;
+    l->track = 0;
+    l->dirty = grEmpty;
+    l->content = grEmpty;
     memset(l->pixels, fill, (size_t) w * h);
+    return l;
+}
+
+
+// Layer of the picture: without transparency something lies everywhere
+static GrLayer *grAllocTracked(int w, int h, int hasKey, uint8 fill)
+{
+    GrLayer *l = grAllocLayer(w, h, hasKey, fill);
+    l->track = 1;
+    if (!hasKey)
+        grBoxAdd(&l->content, 0, 0, w, h);
     return l;
 }
 
@@ -81,6 +147,11 @@ static void grDestroyLayer(GrLayer *l)
 {
     if (l == NULL)
         return;
+    if (l->track) {
+        // what it showed must be recomposed
+        grBoxUnion(&grPending, &l->content);
+        grBoxUnion(&grPending, &l->dirty);
+    }
     free(l->pixels);
     free(l);
 }
@@ -109,12 +180,6 @@ static void grSetClip(GrLayer *l, int x, int y, int w, int h)
 }
 
 
-static void grResetClip(GrLayer *l)
-{
-    l->clipX = 0; l->clipY = 0; l->clipW = l->w; l->clipH = l->h;
-}
-
-
 // Like SDL_BlitSurface(): the source rectangle is clipped to the source
 // bounds, the destination to the clip rectangle of the destination. For
 // sources with transparency, transparent pixels are skipped.
@@ -133,6 +198,8 @@ static void grBlit(const GrLayer *src, int sx, int sy, int w, int h,
 
     if (w <= 0 || h <= 0)
         return;
+
+    grMark(dst, dx, dy, dx + w, dy + h);
 
     for (int row=0; row < h; row++) {
         const uint8 *s = src->pixels + (sy + row) * src->w + sx;
@@ -181,6 +248,8 @@ static void grFill(GrLayer *dst, int x, int y, int w, int h, uint8 color)
     if (x2 > dst->clipX + dst->clipW) x2 = dst->clipX + dst->clipW;
     if (y2 > dst->clipY + dst->clipH) y2 = dst->clipY + dst->clipH;
 
+    grMark(dst, x, y, x2, y2);
+
     for (int row=y; row < y2; row++)
         if (x2 > x)
             memset(dst->pixels + row * dst->w + x, color, x2 - x);
@@ -190,6 +259,14 @@ static void grFill(GrLayer *dst, int x, int y, int w, int h, uint8 color)
 static void grPresent()
 {
     platPresent(grScreen->pixels, (const uint8 (*)[3]) grPalette);
+    grPending = grFull;     // e.g. fade out: grScreen was written directly
+}
+
+
+static void grPresentArea()
+{
+    platPresentArea(grScreen->pixels, (const uint8 (*)[3]) grPalette,
+                    grArea.x0, grArea.y0, grArea.x1, grArea.y1);
 }
 
 
@@ -214,8 +291,10 @@ static void grReleaseSavedLayer()
 static void grPutPixel(GrLayer *sfc, uint16 x, uint16 y, uint8 color)
 {
     // Without clip rectangle, like the direct pixel access of the SDL version
-    if (x < sfc->w && y < sfc->h && x < 640 && y < 480)
+    if (x < sfc->w && y < sfc->h && x < 640 && y < 480) {
         sfc->pixels[y * sfc->w + x] = color;
+        grMark(sfc, x, y, x + 1, y + 1);
+    }
 }
 
 
@@ -266,6 +345,7 @@ void graphicsInit()
     platInit(grWindowed);
 
     grScreen = grAllocLayer(SCREEN_WIDTH, SCREEN_HEIGHT, 0, PLAT_COLOR_BLACK);
+    grCheckArea = getenv("JC_CHECK_AREA") != NULL;
 
     grLoadPalette(palResources[0]);  // TODO ?
 
@@ -297,29 +377,98 @@ void grToggleFullScreen()
 }
 
 
+// JC-1 Mini CRT: layers of the picture in drawing order
+static int grCollect(const GrLayer **list, struct TTtmThread *ttmThreads,
+                     struct TTtmThread *ttmHolidayThread)
+{
+    int n = 0;
+
+    if (grBackgroundSfc != NULL)
+        list[n++] = grBackgroundSfc;
+    if (grSavedZonesLayer != NULL)
+        list[n++] = grSavedZonesLayer;
+    for (int i=0; i < MAX_TTM_THREADS; i++)
+        if (ttmThreads[i].isRunning)
+            list[n++] = ttmThreads[i].ttmLayer;
+    if (ttmHolidayThread != NULL)
+        if (ttmHolidayThread->isRunning)
+            list[n++] = ttmHolidayThread->ttmLayer;
+    return n;
+}
+
+
+static int grInList(const GrLayer *l, const GrLayer **list, int n)
+{
+    for (int i=0; i < n; i++)
+        if (list[i] == l)
+            return 1;
+    return 0;
+}
+
+
+// Put all layers within rectangle b onto dst (like the original, only clipped)
+static void grCompose(GrLayer *dst, const GrLayer **list, int n, const GrBox *b)
+{
+    int w = b->x1 - b->x0, h = b->y1 - b->y0;
+
+    for (int i=0; i < n; i++)
+        grBlit(list[i], b->x0, b->y0, w, h, dst, b->x0, b->y0);
+}
+
+
 void grUpdateDisplay(struct TTtmThread *ttmBackgroundThread,
                      struct TTtmThread *ttmThreads,
                      struct TTtmThread *ttmHolidayThread)
 {
     uint32 t0 = platTicks();       // JC-1 Mini CRT: speed measurement
+    const GrLayer *list[GR_MAX_LIST];
+    int n = grCollect(list, ttmThreads, ttmHolidayThread);
 
-    // Blit the background
-    if (grBackgroundSfc != NULL)
-        grBlitAll(grBackgroundSfc, grScreen, 0, 0);
+    // What has changed since the previous frame?
+    GrBox area = grPending;
+    grPending = grEmpty;
+    for (int i=0; i < n; i++) {
+        GrLayer *l = (GrLayer *) list[i];
+        grBoxUnion(&area, &l->dirty);
+        if (!grInList(l, grPrevList, grPrevCount))
+            grBoxUnion(&area, &l->content);     // newly shown
+    }
+    for (int i=0; i < grPrevCount; i++)
+        if (!grInList(grPrevList[i], list, n))
+            grBoxUnion(&area, &grPrevContent[i]);   // no longer shown
+    for (int i=0; i < n; i++)
+        ((GrLayer *) list[i])->dirty = grEmpty;
 
-    // If not NULL, blit the optional layer of saved zones
-    if (grSavedZonesLayer != NULL)
-        grBlitAll(grSavedZonesLayer, grScreen, 0, 0);
+    if (area.x0 < 0) area.x0 = 0;
+    if (area.y0 < 0) area.y0 = 0;
+    if (area.x1 > SCREEN_WIDTH)  area.x1 = SCREEN_WIDTH;
+    if (area.y1 > SCREEN_HEIGHT) area.y1 = SCREEN_HEIGHT;
+    if (area.x0 >= area.x1 || area.y0 >= area.y1)
+        area = grEmpty;
 
-    // Blit successively each thread's layer
-    for (int i=0; i < MAX_TTM_THREADS; i++)
-        if (ttmThreads[i].isRunning)
-            grBlitAll(ttmThreads[i].ttmLayer, grScreen, 0, 0);
+    GrLayer *full = NULL;
+    if (grCheckArea) {
+        full = grAllocLayer(SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0);
+        memcpy(full->pixels, grScreen->pixels, SCREEN_WIDTH * SCREEN_HEIGHT);
+        grCompose(full, list, n, &grFull);
+    }
 
-    // Finally, blit the holiday layer
-    if (ttmHolidayThread != NULL)
-        if (ttmHolidayThread->isRunning)
-            grBlitAll(ttmHolidayThread->ttmLayer, grScreen, 0, 0);
+    // Blit the background, the saved zones and each thread's layer,
+    // here only within the changed area
+    if (area.x1 > area.x0)
+        grCompose(grScreen, list, n, &area);
+
+    if (full) {
+        if (memcmp(full->pixels, grScreen->pixels, SCREEN_WIDTH * SCREEN_HEIGHT))
+            fatalError("JC_CHECK_AREA: area compose differs from full compose");
+        grDestroyLayer(full);
+    }
+
+    for (int i=0; i < n; i++)
+        grPrevContent[i] = list[i]->content;
+    memcpy(grPrevList, list, sizeof(list[0]) * n);
+    grPrevCount = n;
+    grArea = area;
 
     uint32 t1 = platTicks();
 
@@ -328,14 +477,14 @@ void grUpdateDisplay(struct TTtmThread *ttmBackgroundThread,
 
     // ... and refresh the display
     uint32 t2 = platTicks();
-    grPresent();
+    grPresentArea();
     eventsAddParts(t1 - t0, platTicks() - t2);
 }
 
 
 GrLayer *grNewLayer()
 {
-    return grAllocLayer(640, 480, 1, PLAT_COLOR_KEY);
+    return grAllocTracked(640, 480, 1, PLAT_COLOR_KEY);
 }
 
 
@@ -577,12 +726,17 @@ void grDrawSpriteFlip(GrLayer *sfc, struct TTtmSlot *ttmSlot, sint16 x, sint16 y
 void grClearScreen(GrLayer *sfc)
 {
     // Clears the whole layer, ignores the clip rectangle (which is kept)
-    int cx = sfc->clipX, cy = sfc->clipY, cw = sfc->clipW, ch = sfc->clipH;
+    memset(sfc->pixels, PLAT_COLOR_KEY, (size_t) sfc->w * sfc->h);
 
-    grResetClip(sfc);
-    grFill(sfc, 0, 0, sfc->w, sfc->h, PLAT_COLOR_KEY);
-
-    sfc->clipX = cx; sfc->clipY = cy; sfc->clipW = cw; sfc->clipH = ch;
+    // Afterwards nothing lies on a transparent layer
+    if (sfc->track) {
+        if (sfc->hasKey) {
+            grBoxUnion(&sfc->dirty, &sfc->content);
+            sfc->content = grEmpty;
+        }
+        else
+            grBoxAdd(&sfc->dirty, 0, 0, sfc->w, sfc->h);
+    }
 }
 
 
@@ -617,7 +771,7 @@ void grLoadScreen(char *strArg)
     uint16 width  = scrResource->width;
     uint16 height = scrResource->height;
 
-    grBackgroundSfc = grAllocLayer(width, height, 0, 0);
+    grBackgroundSfc = grAllocTracked(width, height, 0, 0);
 
     uint8 *data = resourceLoadScrData(scrResource);
     grUnpack4bpp(grBackgroundSfc->pixels, data, width * height);
@@ -633,7 +787,7 @@ void grInitEmptyBackground()
     if (grSavedZonesLayer != NULL)
         grReleaseSavedLayer();
 
-    grBackgroundSfc = grAllocLayer(640, 480, 0, PLAT_COLOR_BLACK);
+    grBackgroundSfc = grAllocTracked(640, 480, 0, PLAT_COLOR_BLACK);
 }
 
 

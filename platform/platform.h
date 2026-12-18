@@ -49,6 +49,12 @@ int      platPollEvents(void);
  * palette: PLAT_NUM_COLORS entries with r, g, b (0 to 255). */
 void     platPresent(const uint8_t *frame, const uint8_t palette[][3]);
 
+/* Like platPresent, but the picture can only have changed within the rectangle
+ * x0..x1-1, y0..y1-1 since the last call (the palette may). Empty
+ * rectangle: picture unchanged. A platform may ignore the hint. */
+void     platPresentArea(const uint8_t *frame, const uint8_t palette[][3],
+                         int x0, int y0, int x1, int y1);
+
 void     platToggleFullScreen(void);
 
 /* Sound: one channel, a new sound replaces the one playing

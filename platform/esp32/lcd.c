@@ -312,11 +312,19 @@ void lcdFill(uint16_t color)
 /* Panel row py shows image column x, panel column px shows image row y:
  *   normal:  x = py,        y = 479 - px
  *   flip:    x = 639 - py,  y = px
+ *
+ * Only the rectangle x0..x1-1, y0..y1-1 can have changed since the last
+ * frame of the engine. Changed rows are searched there and only the
+ * affected rectangle is rotated and sent. If something else was shown
+ * in between (settings page, screensavers), the whole picture counts.
  */
-void lcdPresent(const uint8_t *frame, const uint8_t palette[][3], int numColors)
+static bool engineChain = false;
+
+void lcdPresentArea(const uint8_t *frame, const uint8_t palette[][3], int numColors,
+                    int x0, int y0, int x1, int y1)
 {
     uint16_t pal[256];
-    int minX = 640, maxX = -1;
+    int minX = 640, maxX = -1, minY = 480, maxY = -1;
 
     for (int i=0; i < numColors; i++) {
         pal[i] = rgb565(palette[i][0], palette[i][1], palette[i][2]);
@@ -333,36 +341,47 @@ void lcdPresent(const uint8_t *frame, const uint8_t palette[][3], int numColors)
         }
     }
 
-    // Which image columns have changed? Copy changed rows into
+    // Which image areas have changed? Copy changed rows into
     // prevFrame right away (one pass, PSRAM is the bottleneck)
-    if (fullRedraw) {
-        minX = 0;
-        maxX = 639;
+    if (fullRedraw || !engineChain) {
+        minX = 0; maxX = 639;
+        minY = 0; maxY = 479;
         memcpy(prevFrame, frame, 640 * 480);
     }
     else {
-        for (int y=0; y < 480; y++) {
+        if (x0 < 0) x0 = 0;
+        if (y0 < 0) y0 = 0;
+        if (x1 > 640) x1 = 640;
+        if (y1 > 480) y1 = 480;
+        for (int y=y0; y < y1 && x0 < x1; y++) {
             const uint8_t *a = frame + y * 640;
             uint8_t *b = prevFrame + y * 640;
-            if (memcmp(a, b, 640) == 0)
+            if (memcmp(a + x0, b + x0, x1 - x0) == 0)
                 continue;
-            int l = 0, r = 639;
+            int l = x0, r = x1 - 1;
             while (a[l] == b[l]) l++;
             while (a[r] == b[r]) r--;
             if (l < minX) minX = l;
             if (r > maxX) maxX = r;
+            if (y < minY) minY = y;
+            maxY = y;
             memcpy(b + l, a + l, (size_t) (r - l + 1));
         }
     }
+    engineChain = true;
 
     if (maxX < 0)
         return;     // nothing changed
     fullRedraw = false;
 
-    // image columns minX..maxX correspond to panel rows
+    // Image columns minX..maxX correspond to panel rows, image rows
+    // minY..maxY to panel columns pxA..pxB
     int pyStart = flip ? 639 - maxX : minX;
     int pyEnd   = flip ? 639 - minX : maxX;
     pyStart -= pyStart % CHUNK_ROWS;
+    int pxA = flip ? minY : 479 - maxY;
+    int pxB = flip ? maxY : 479 - minY;
+    int pw = pxB - pxA + 1;     // width of a strip in chunk
 
     for (int py0 = pyStart; py0 <= pyEnd; py0 += CHUNK_ROWS) {
         int rows = CHUNK_ROWS;
@@ -371,29 +390,29 @@ void lcdPresent(const uint8_t *frame, const uint8_t palette[][3], int numColors)
 
         // CRT effect: one level covers 4 pixels (crtMap on 4x4 blocks),
         // so only one table lookup per group. CHUNK_ROWS is a multiple of 4.
-        for (int px=0; px < LCD_PANEL_W && crt; px++) {
+        for (int px=pxA; px <= pxB && crt; px++) {
             int y = flip ? px : 479 - px;
             const uint8_t *src = frame + y * 640;
             const uint8_t *mrow = crtMap + (y >> 2) * 160;
-            uint16_t *dst = chunk + px;
+            uint16_t *dst = chunk + (px - pxA);
             if (!flip) {
                 for (int r=0; r < rows; r += 4) {
                     int x = py0 + r;
                     const uint16_t *lut = crtPal[mrow[x >> 2]];
-                    dst[(r + 0) * LCD_PANEL_W] = lut[src[x + 0]];
-                    dst[(r + 1) * LCD_PANEL_W] = lut[src[x + 1]];
-                    dst[(r + 2) * LCD_PANEL_W] = lut[src[x + 2]];
-                    dst[(r + 3) * LCD_PANEL_W] = lut[src[x + 3]];
+                    dst[(r + 0) * pw] = lut[src[x + 0]];
+                    dst[(r + 1) * pw] = lut[src[x + 1]];
+                    dst[(r + 2) * pw] = lut[src[x + 2]];
+                    dst[(r + 3) * pw] = lut[src[x + 3]];
                 }
             }
             else {
                 for (int r=0; r < rows; r += 4) {
                     int x = 639 - py0 - r;
                     const uint16_t *lut = crtPal[mrow[x >> 2]];
-                    dst[(r + 0) * LCD_PANEL_W] = lut[src[x - 0]];
-                    dst[(r + 1) * LCD_PANEL_W] = lut[src[x - 1]];
-                    dst[(r + 2) * LCD_PANEL_W] = lut[src[x - 2]];
-                    dst[(r + 3) * LCD_PANEL_W] = lut[src[x - 3]];
+                    dst[(r + 0) * pw] = lut[src[x - 0]];
+                    dst[(r + 1) * pw] = lut[src[x - 1]];
+                    dst[(r + 2) * pw] = lut[src[x - 2]];
+                    dst[(r + 3) * pw] = lut[src[x - 3]];
                 }
             }
             // round corners only in the top and bottom image rows
@@ -402,22 +421,32 @@ void lcdPresent(const uint8_t *frame, const uint8_t palette[][3], int numColors)
                     int x = flip ? 639 - (py0 + r) : py0 + r;
                     int k = crtCorner(x, y);
                     if (k < 2)
-                        dst[r * LCD_PANEL_W] = k ? crtPal[CRT_LEVELS - 1][src[x]] : 0;
+                        dst[r * pw] = k ? crtPal[CRT_LEVELS - 1][src[x]] : 0;
                 }
         }
-        for (int px=0; px < LCD_PANEL_W && !crt; px++) {
+        for (int px=pxA; px <= pxB && !crt; px++) {
+            uint16_t *dst = chunk + (px - pxA);
             if (!flip) {
                 const uint8_t *src = frame + (479 - px) * 640 + py0;
                 for (int r=0; r < rows; r++)
-                    chunk[r * LCD_PANEL_W + px] = pal[src[r]];
+                    dst[r * pw] = pal[src[r]];
             }
             else {
                 const uint8_t *src = frame + px * 640 + (639 - py0);
                 for (int r=0; r < rows; r++)
-                    chunk[r * LCD_PANEL_W + px] = pal[*(src - r)];
+                    dst[r * pw] = pal[*(src - r)];
             }
         }
 
-        esp_lcd_panel_draw_bitmap(panel, 0, py0, LCD_PANEL_W, py0 + rows, chunk);
+        esp_lcd_panel_draw_bitmap(panel, pxA, py0, pxB + 1, py0 + rows, chunk);
     }
+}
+
+
+// For the settings page and screensavers: always check the whole picture
+void lcdPresent(const uint8_t *frame, const uint8_t palette[][3], int numColors)
+{
+    engineChain = false;
+    lcdPresentArea(frame, palette, numColors, 0, 0, 640, 480);
+    engineChain = false;
 }

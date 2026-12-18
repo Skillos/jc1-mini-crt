@@ -418,6 +418,14 @@ void platPresent(const uint8_t *frame, const uint8_t palette[][3])
 }
 
 
+void platPresentArea(const uint8_t *frame, const uint8_t palette[][3],
+                     int x0, int y0, int x1, int y1)
+{
+    (void) x0; (void) y0; (void) x1; (void) y1;
+    platPresent(frame, palette);
+}
+
+
 static void showFrame(const uint8_t *frame, const uint8_t palette[][3], int numColors)
 {
     {

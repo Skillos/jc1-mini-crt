@@ -30,4 +30,9 @@ void lcdSetCrt(bool on);
 
 void lcdPresent(const uint8_t *frame, const uint8_t palette[][3], int numColors);
 
+/* Like lcdPresent, for the engine: only within rectangle x0..x1-1, y0..y1-1
+ * can the picture have changed since its last frame. */
+void lcdPresentArea(const uint8_t *frame, const uint8_t palette[][3], int numColors,
+                    int x0, int y0, int x1, int y1);
+
 #endif

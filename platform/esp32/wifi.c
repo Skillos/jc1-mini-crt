@@ -150,6 +150,10 @@ bool wifiInit(const char *name, const char *password)
     applyConfig();
     state = ssid[0] ? ST_CONNECTING : ST_OFF;
     started = esp_wifi_start() == ESP_OK;
+    // No power saving: otherwise the radio sleeps between beacons and
+    // the web page answers slowly or not at all (no battery, power does not matter)
+    if (started)
+        esp_wifi_set_ps(WIFI_PS_NONE);
     ESP_LOGI(TAG, "%s", ssid[0] ? "connecting ..." : "no network set");
     return started;
 }

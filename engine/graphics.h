@@ -25,11 +25,19 @@
 
 /* 8 bit indexed drawing surface (replaces SDL_Surface).
  * Pixel values: 0..15 game palette, PLAT_COLOR_KEY, PLAT_COLOR_BLACK */
+/* JC-1 Mini CRT: rectangle, x1/y1 exclusive, empty if x0 >= x1 */
+typedef struct GrBox {
+    int    x0, y0, x1, y1;
+} GrBox;
+
 typedef struct GrLayer {
     uint8  *pixels;
     int    w, h;
     int    hasKey;          /* transparent pixels are skipped when blitting */
     int    clipX, clipY, clipW, clipH;
+    int    track;           /* JC-1 Mini CRT: layer of the picture, track changes */
+    GrBox  dirty;           /* changed since the last composition */
+    GrBox  content;         /* visible pixels may lie here */
 } GrLayer;
 
 #define SCREEN_WIDTH        640

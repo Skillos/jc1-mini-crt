@@ -182,7 +182,14 @@ int platPollEvents(void)
 
 void platPresent(const uint8_t *frame, const uint8_t palette[][3])
 {
-    lcdPresent(frame, palette, PLAT_NUM_COLORS);
+    lcdPresentArea(frame, palette, PLAT_NUM_COLORS, 0, 0, 640, 480);
+}
+
+
+void platPresentArea(const uint8_t *frame, const uint8_t palette[][3],
+                     int x0, int y0, int x1, int y1)
+{
+    lcdPresentArea(frame, palette, PLAT_NUM_COLORS, x0, y0, x1, y1);
 }
 
 
