@@ -19,6 +19,9 @@
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
+ *  JC-1 Mini CRT changes (2026): cfgStoryDay() and cfgStoryReset() to show
+ *  and reset the story day (settings page,
+ *  web page). The engine itself does not use them.
  */
 
 #include <stdlib.h>
@@ -105,3 +108,23 @@ void cfgFileRead(struct TConfig *cfg)
     }
 }
 
+
+/* JC-1 Mini CRT: current story day 1 to 11, as storyPlay() uses it
+ * (missing file or invalid value: 1) */
+int cfgStoryDay()
+{
+    struct TConfig cfg;
+    cfgFileRead(&cfg);
+    return (cfg.currentDay < 1 || cfg.currentDay > 11) ? 1 : cfg.currentDay;
+}
+
+
+/* JC-1 Mini CRT: story from the start, from the next scene sequence. The date is
+ * set to today, otherwise the engine would count one day on right away. */
+void cfgStoryReset()
+{
+    struct TConfig cfg;
+    cfg.currentDay = 1;
+    cfg.date = getDayOfYear();
+    cfgFileWrite(&cfg);
+}

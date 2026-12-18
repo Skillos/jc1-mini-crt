@@ -31,4 +31,6 @@ struct TConfig {
 
 void cfgFileWrite(struct TConfig *cfg);
 void cfgFileRead(struct TConfig *cfg);
+int  cfgStoryDay();     // JC-1 Mini CRT: story day 1 to 11
+void cfgStoryReset();   // JC-1 Mini CRT: story from day 1
 

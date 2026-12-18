@@ -18,6 +18,7 @@
 #include "../../ui/settings.h"
 #include "../../ui/sun.h"
 #include "../../ui/zones.h"
+#include "../../engine/config.h"
 
 #include <string.h>
 #include <time.h>
@@ -162,7 +163,7 @@ void platDelay(uint32_t ms)
 
 static const UiHost host = { uiTouch, uiPresent, uiDelay, uiTicks, uiSetTime, uiApply, uiIsNight,
                              wifiScan, wifiConnect, wifiStatus, wifiAddress, webApply,
-                             audioTestTone,
+                             audioTestTone, cfgStoryDay, cfgStoryReset,
                            };
 
 

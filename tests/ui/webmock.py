@@ -18,7 +18,7 @@ status = {
     'brightness': 100, 'volume': 60, 'day_cycle': 'original', 'crt': 'on',
     'timezone': 'Europe/Berlin', 'timezones': ['UTC', 'Europe/Berlin', 'America/New_York'],
     'audio': 'ready', 'memory': 57000, 'psram': 3000000, 'psramblock': 2000000,
-    'night': 0, 'time': 0, 'wifi': 'mock server',
+    'night': 0, 'time': 0, 'wifi': 'mock server', 'story_day': 3,
 }
 
 
@@ -50,6 +50,8 @@ class Handler(BaseHTTPRequestHandler):
                 status[k] = v.replace('%2F', '/')
             elif k in ('brightness', 'volume'):
                 status[k] = int(v)
+            elif k == 'story_reset':
+                status['story_day'] = 1
         print('api/set', body, flush=True)
         self.reply(200, b'ok', 'text/plain')
 

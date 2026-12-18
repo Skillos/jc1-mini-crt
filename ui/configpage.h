@@ -37,6 +37,11 @@ typedef struct {
 
     void     (*testSound)(void);        // short test tone (may be NULL)
 
+    /* Story day of the engine (1 to 11) and restart of the story at day 1,
+     * effective from the next scene sequence (both may be NULL) */
+    int      (*storyDay)(void);
+    void     (*storyReset)(void);
+
 } UiHost;
 
 /* Shows the page until "Done" is pressed or there is no touch for two

@@ -5,7 +5,8 @@
  *  GET  /api/status  current state as JSON
  *  POST /api/set     changes, form fields as in johnny.cfg:
  *                    program, brightness, volume, day_cycle, crt, timezone,
- *                    time (seconds since 1970, from the PC), test_tone=1
+ *                    time (seconds since 1970, from the PC), test_tone=1,
+ *                    story_reset=1 (story from day 1)
  *
  *  The web server runs in its own task. Changes are only queued
  *  and applied by the engine task in webApply(), at the same point as
@@ -22,6 +23,7 @@
 #include "../../ui/screens.h"
 #include "../../ui/sun.h"
 #include "../../ui/zones.h"
+#include "../../engine/config.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,12 +40,14 @@ static const char *TAG = "web";
 
 extern const char pageStart[] asm("_binary_web_page_html_start");
 
-enum { P_PROGRAM = 1, P_BRIGHT = 2, P_VOLUME = 4, P_CYCLE = 8, P_TIME = 16, P_TEST = 32, P_SIMP = 64, P_CRT = 128, P_ZONE = 256 };
+enum { P_PROGRAM = 1, P_BRIGHT = 2, P_VOLUME = 4, P_CYCLE = 8, P_TIME = 16, P_TEST = 32, P_SIMP = 64, P_CRT = 128, P_ZONE = 256, P_STORY = 512 };
 
 static SemaphoreHandle_t lock;
 static Settings shown;          // state for the web page
 static Settings pending;        // queued changes
 static int pendingFlags = 0;
+static int shownStory = 0;              // story day for the web page, 0 = not read yet
+static uint32_t storyReadAt = 0;
 static time_t pendingTime;
 
 
@@ -69,6 +73,21 @@ int webApply(Settings *s)
         flags &= ~P_TEST;                   // no setting, nothing to save
         audioSetVolume(s->volume);
         audioTestTone();
+    }
+    // read the story file only in the engine task (HOME is set there),
+    // at most every 10 s: the day only changes at the start of a scene sequence
+    uint32_t ms = xTaskGetTickCount() * portTICK_PERIOD_MS;
+    if (flags & P_STORY) {
+        flags &= ~P_STORY;                  // no setting, nothing to save
+        cfgStoryReset();
+        shownStory = 0;
+    }
+    if (!shownStory || ms - storyReadAt > 10000) {
+        int d = cfgStoryDay();
+        xSemaphoreTake(lock, portMAX_DELAY);
+        shownStory = d;
+        xSemaphoreGive(lock);
+        storyReadAt = ms;
     }
     if (flags & P_TIME) {
         struct tm lt;
@@ -126,6 +145,7 @@ static esp_err_t getStatus(httpd_req_t *req)
 
     xSemaphoreTake(lock, portMAX_DELAY);
     Settings s = shown;
+    int story = shownStory;
     xSemaphoreGive(lock);
 
     char wifi[48];
@@ -161,6 +181,7 @@ static esp_err_t getStatus(httpd_req_t *req)
         (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
         (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
         (unsigned) heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM));
+    CAT(",\"story_day\":%d", story);
     CAT(",\"night\":%d,\"time\":%lld,\"wifi\":",
         nightBySetting(s.realDayCycle, now), (long long) now);
     jsonStr(buf, SIZE, wifi);
@@ -230,6 +251,8 @@ static esp_err_t postSet(httpd_req_t *req)
     }
     if (httpd_query_key_value(body, "test_tone", val, sizeof(val)) == ESP_OK)
         pendingFlags |= P_TEST;
+    if (httpd_query_key_value(body, "story_reset", val, sizeof(val)) == ESP_OK)
+        pendingFlags |= P_STORY;
     if (httpd_query_key_value(body, "time", val, sizeof(val)) == ESP_OK) {
         long long t = atoll(val);
         if (t > 1700000000LL) {             // after 2023, otherwise obviously wrong

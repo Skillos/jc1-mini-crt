@@ -48,7 +48,7 @@ enum {
     B_CANCEL, B_APPLY,
     B_WIFI, B_RESCAN, B_WIFI_OFF, B_BACK, B_NET0, B_NET_LAST = B_NET0 + 7,
     B_SHIFT, B_SYMBOLS, B_BKSP, B_KB_CANCEL, B_KB_CONNECT,
-    B_SOUND_TEST, B_CRT, B_ZONE_PREV, B_ZONE_NEXT,
+    B_SOUND_TEST, B_CRT, B_ZONE_PREV, B_ZONE_NEXT, B_STORY_RESET,
     B_PROG_OPTS, B_SIMP_FIXED, B_SIMP_ALL, B_SIMP_SELECT, B_SIMP_PREV, B_SIMP_NEXTMOD,
     B_SIMP_IN, B_SIMP_OUT, B_SIMP_DUR_DOWN, B_SIMP_DUR_UP, B_SIMP_ROT_ON, B_SIMP_ROT_OFF,
     B_SIMP_SKIP,
@@ -132,7 +132,9 @@ static void drawStepper(int i, const char *label, int value, int idDown, int idU
 }
 
 
-static void renderMain(const Settings *s, time_t now)
+/* storyDay 0: no story display. storyArmed: "Restart" was pressed once,
+ * the second press resets. */
+static void renderMain(const Settings *s, time_t now, int storyDay, int storyArmed)
 {
     char buf[48];
     struct tm lt;
@@ -146,7 +148,15 @@ static void renderMain(const Settings *s, time_t now)
     snprintf(buf, sizeof(buf), "%s, %d %s %04d", weekdays[lt.tm_wday % 7],
              lt.tm_mday, months[lt.tm_mon % 12], lt.tm_year + 1900);
     gfxText(34, 70, 2, C_DIM, buf);
-    gfxText(W - 32 - gfxTextWidth("Settings", 2), 20, 2, C_DIM, "Settings");
+    if (storyDay > 0) {
+        // story day top right, restarting the story asks first
+        snprintf(buf, sizeof(buf), "Story day %d/11", storyDay);
+        gfxText(W - 20 - gfxTextWidth(buf, 2), 20, 2, C_DIM, buf);
+        drawButton(470, 44, 150, 46, B_STORY_RESET, 0, storyArmed, 2,
+                   storyArmed ? "Sure?" : "Restart");
+    }
+    else
+        gfxText(W - 32 - gfxTextWidth("Settings", 2), 20, 2, C_DIM, "Settings");
 
     // Program
     int y = ROW_Y(0);
@@ -317,7 +327,7 @@ void configPageRender(uint8_t *frame, const Settings *s, int page, time_t now)
     gfxFb = frame;
     numButtons = 0;
     if (page == 0)
-        renderMain(s, now);
+        renderMain(s, now, 3, 0);
     else if (page == 1) {
         struct tm t;
         localtime_r(&now, &t);
@@ -418,6 +428,8 @@ int configPageRun(const UiHost *h, Settings *s)
     int wasDown = 1;                // first wait until the touch that opened the page is released
     uint32_t downSince = 0, lastRepeat = 0, lastTouch = h->ticks();
     int markX = -1, markY = -1;
+    int storyDay = h->storyDay ? h->storyDay() : 0;
+    int storyArmed = 0;
 
     while (1) {
         uint32_t now = h->ticks();
@@ -451,6 +463,8 @@ int configPageRun(const UiHost *h, Settings *s)
         wasDown = down;
 
         // Run the action
+        if (action != B_NONE && action != B_STORY_RESET)
+            storyArmed = 0;
         switch (action) {
             case B_BRIGHT_DOWN: s->brightness -= 10; break;
             case B_BRIGHT_UP:   s->brightness += 10; break;
@@ -510,6 +524,16 @@ int configPageRun(const UiHost *h, Settings *s)
             case B_SOUND_TEST:
                 if (h->testSound)
                     h->testSound();
+                break;
+            case B_STORY_RESET:
+                if (!storyArmed)
+                    storyArmed = 1;
+                else {
+                    if (h->storyReset)
+                        h->storyReset();
+                    storyDay = h->storyDay ? h->storyDay() : 0;
+                    storyArmed = 0;
+                }
                 break;
             case B_DONE:
                 return timeChanged || h->wifiStatus(NULL, 0) != syncsAtStart;
@@ -588,7 +612,7 @@ int configPageRun(const UiHost *h, Settings *s)
         gfxFb = frame;
         numButtons = 0;
         if (page == 0)
-            renderMain(s, time(NULL));
+            renderMain(s, time(NULL), storyDay, storyArmed);
         else if (page == 1) {
             fixWeekday(&edit);
             renderTime(&edit, s->zone);

@@ -63,6 +63,9 @@
 
   <div class="row"><label>Clock</label><button id="setTime">Use time from this device</button></div>
 
+  <div class="row"><label>Story</label>
+    <div class="seg" style="align-items:center"><span id="story" class="dim"></span>&nbsp;<button id="storyReset">Restart</button></div></div>
+
 
   <footer class="dim">
     <div id="night"></div>
@@ -106,6 +109,7 @@ function show(s) {
   $("real").classList.toggle("on", s.day_cycle === "real");
   $("night").textContent = "It is " + (s.night ? "night" : "day") + " on the island" +
     (s.day_cycle === "real" ? " (follows the sun)" : " (as in the original)");
+  $("story").textContent = s.story_day ? "Day " + s.story_day + " of 11" : "";
   $("wifi").textContent = "Wi-Fi: " + s.wifi;
   $("audio").textContent = "Audio: " + s.audio + ", free memory: internal " + Math.round(s.memory / 1024)
     + " KB, PSRAM " + Math.round(s.psram / 1024) + " KB (largest block " + Math.round(s.psramblock / 1024) + " KB)";
@@ -146,6 +150,10 @@ $("original").addEventListener("click", () => send({ day_cycle: "original" }));
 $("real").addEventListener("click", () => send({ day_cycle: "real" }));
 $("testTone").addEventListener("click", () => send({ test_tone: 1 }));
 $("setTime").addEventListener("click", () => send({ time: Math.round(Date.now() / 1000) }));
+$("storyReset").addEventListener("click", () => {
+  if (confirm("Restart Johnny's story at day 1? It starts with the next scene."))
+    send({ story_reset: 1 });
+});
 
 
 // Also as a bookmark on the phone home screen: reload when coming back

@@ -94,6 +94,9 @@ data.
   or *Real time* (sunrise and sunset in your time zone)
 - *Clock*: *Set* (date, time and time zone) or *Wi-Fi* (choose network,
   type password)
+- *Story day* (top right): Johnny's story runs over 11 days, one step for
+  every new calendar day the monitor runs. After day 11 it starts again by
+  itself. *Restart* (tap twice) begins again at day 1 with the next scene.
 
 **Web page:** once connected to Wi-Fi, the address is shown on the Wi-Fi
 page (for example `http://192.168.1.50`). The page has the same settings

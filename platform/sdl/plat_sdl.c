@@ -36,6 +36,7 @@
 #include "../../ui/sun.h"
 #include "../../ui/zones.h"
 #include "../../ui/crt.h"
+#include "../../engine/config.h"
 
 static SDL_Window   *window   = NULL;
 static SDL_Renderer *renderer = NULL;
@@ -340,6 +341,7 @@ static int pollScreens(void)
 {
     static UiHost host = { uiTouch, uiPresent, uiDelay, uiTicks, uiSetTime, uiApply, uiIsNight,
                            uiWifiScan, uiWifiConnect, uiWifiStatus, NULL, NULL, NULL,
+                           cfgStoryDay, cfgStoryReset,
                          };
     return screensPoll(&host, &settings, configClosed);
 }
