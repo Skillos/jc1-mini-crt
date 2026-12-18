@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JC-1 Mini CRT: web flasher</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 620px; margin: 40px auto; padding: 0 20px; color: #222; background: #fafaf6; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  .sub { color: #666; margin-top: 0; }
+  esp-web-install-button { display: block; margin: 28px 0; }
+  ol li { margin-bottom: 6px; }
+  .note { background: #fff4d6; border-left: 4px solid #e0a800; padding: 10px 14px; }
+  a { color: #1e3a8a; }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>JC-1 Mini CRT</h1>
+<p class="sub">Web flasher for the Waveshare ESP32-S3-Touch-LCD-2.8B</p>
+
+<ol>
+  <li>Use Chrome or Edge on a computer (Web Serial is needed).</li>
+  <li>Connect the board with a USB-C data cable.</li>
+  <li>Click <b>Install</b>, pick the serial port and confirm.
+      Erasing the flash is fine, all settings live on the SD card.</li>
+  <li>When it is done, unplug and plug the board back in.</li>
+</ol>
+
+<esp-web-install-button manifest="manifest.json">
+  <span slot="unsupported">Your browser does not support Web Serial. Please use Chrome or Edge on a desktop computer.</span>
+  <span slot="not-allowed">Web Serial needs a secure connection (https).</span>
+</esp-web-install-button>
+
+<p class="note">If no port shows up: hold the <b>BOOT</b> button on the board,
+plug in USB, release BOOT, then try again.</p>
+
+<p>The firmware does not include any Johnny Castaway game data. Copy
+<code>RESOURCE.MAP</code> and <code>RESOURCE.001</code> from your own copy to
+the SD card. Full instructions:
+<a href="https://github.com/Skillos/jc1-mini-crt">github.com/Skillos/jc1-mini-crt</a>.</p>
+</body>
+</html>

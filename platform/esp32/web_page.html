@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- JC-1 Mini CRT: web page for control in the home network. Licence: GNU GPL v3 or later. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JC-1 Mini CRT</title>
+<style>
+  :root { --bg:#121218; --panel:#22242e; --button:#3a3e4e; --text:#ececec; --dim:#969bac; --accent:#e8a030; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 system-ui, sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:24px 16px; }
+  header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px; }
+  h1 { font-size:20px; margin:0; font-weight:600; }
+  #clock { text-align:right; }
+  #time { font-size:28px; font-variant-numeric:tabular-nums; }
+  #date, .dim { color:var(--dim); font-size:14px; }
+  .row { background:var(--panel); border-radius:8px; padding:14px 16px; margin-bottom:10px;
+         display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .row label { flex:0 0 110px; }
+  select, button { font:inherit; color:var(--text); background:var(--button); border:0;
+                   border-radius:6px; padding:8px 12px; cursor:pointer; }
+  select { flex:1; }
+  button.on { background:var(--accent); color:#18140c; }
+  .seg { display:flex; gap:8px; }
+  .slider { flex:1; display:flex; align-items:center; gap:12px; }
+  input[type=range] { flex:1; accent-color:var(--accent); }
+  .val { width:56px; text-align:right; font-variant-numeric:tabular-nums; }
+  footer { margin-top:18px; }
+  h2 { font-size:16px; font-weight:600; margin:26px 0 10px; }
+  .col { flex-direction:column; align-items:stretch; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; }
+  .grid label { display:flex; gap:8px; align-items:center; flex:none; }
+  input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; }
+  #error { color:#ff6a6a; display:none; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>JC-1 Mini CRT</h1>
+    <div id="clock"><div id="time">--:--:--</div><div id="date"></div></div>
+  </header>
+
+  <div class="row"><label for="program">Program</label><select id="program"></select></div>
+
+  <div class="row"><label for="brightness">Brightness</label>
+    <div class="slider"><input type="range" id="brightness" min="10" max="100" step="10">
+    <span class="val" id="brightnessVal"></span></div></div>
+
+  <div class="row"><label for="volume">Volume</label>
+    <div class="slider"><input type="range" id="volume" min="0" max="100" step="1">
+    <span class="val" id="volumeVal"></span>
+    <button id="testTone">Test</button></div></div>
+
+  <div class="row"><label>CRT effect</label>
+    <div class="seg"><button id="crtOff">Off</button><button id="crtOn">On</button></div></div>
+
+  <div class="row"><label>Day/Night</label>
+    <div class="seg"><button id="original">Original</button><button id="real">Real time</button></div></div>
+
+  <div class="row"><label for="timezone">Time zone</label><select id="timezone"></select></div>
+
+  <div class="row"><label>Clock</label><button id="setTime">Use time from this device</button></div>
+
+
+  <footer class="dim">
+    <div id="night"></div>
+    <div id="wifi"></div>
+    <div id="audio"></div>
+    <div id="error">No connection to the monitor</div>
+  </footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let offset = 0;             // device time minus PC time in seconds
+let zone = "UTC";           // time zone of the device
+let busy = false;           // slider is being moved
+
+function send(fields) {
+  return fetch("api/set", { method: "POST", body: new URLSearchParams(fields) })
+    .then(() => setTimeout(load, 300));
+}
+
+function fill(sel, items) {
+  if (sel.options.length === items.length) return;
+  sel.innerHTML = "";
+  for (const [name, key] of items) sel.add(new Option(name, key));
+}
+
+function show(s) {
+  fill($("program"), s.programs.map(p => [p.name, p.key]));
+  fill($("timezone"), s.timezones.map(z => [z.replace(/_/g, " "), z]));
+  if (document.activeElement !== $("program")) $("program").value = s.program;
+  if (document.activeElement !== $("timezone")) $("timezone").value = s.timezone;
+  if (!busy) {
+    for (const k of ["brightness", "volume"]) {
+      $(k).value = s[k];
+      $(k + "Val").textContent = s[k] + " %";
+    }
+  }
+  $("crtOff").classList.toggle("on", s.crt !== "on");
+  $("crtOn").classList.toggle("on", s.crt === "on");
+  $("original").classList.toggle("on", s.day_cycle !== "real");
+  $("real").classList.toggle("on", s.day_cycle === "real");
+  $("night").textContent = "It is " + (s.night ? "night" : "day") + " on the island" +
+    (s.day_cycle === "real" ? " (follows the sun)" : " (as in the original)");
+  $("wifi").textContent = "Wi-Fi: " + s.wifi;
+  $("audio").textContent = "Audio: " + s.audio + ", free memory: internal " + Math.round(s.memory / 1024)
+    + " KB, PSRAM " + Math.round(s.psram / 1024) + " KB (largest block " + Math.round(s.psramblock / 1024) + " KB)";
+  offset = s.time - Date.now() / 1000;
+  zone = s.timezone;
+}
+
+function load() {
+  fetch("api/status", { cache: "no-store" })
+    .then(r => r.json())
+    .then(s => { show(s); $("error").style.display = "none"; })
+    .catch(() => { $("error").style.display = "block"; });
+}
+
+function tick() {
+  const d = new Date(Date.now() + offset * 1000);    // device time in the time zone of the device
+  let tz = zone;
+  try { d.toLocaleTimeString("en-GB", { timeZone: tz }); } catch (e) { tz = undefined; }
+  $("time").textContent = d.toLocaleTimeString("en-GB", { timeZone: tz, hour12: false });
+  $("date").textContent = d.toLocaleDateString("en-GB",
+    { timeZone: tz, weekday: "long", day: "numeric", month: "short", year: "numeric" });
+}
+
+$("program").addEventListener("change", e => send({ program: e.target.value }));
+$("timezone").addEventListener("change", e => send({ timezone: e.target.value }));
+for (const k of ["brightness", "volume"]) {
+  $(k).addEventListener("input", e => { busy = true; $(k + "Val").textContent = e.target.value + " %"; });
+  $(k).addEventListener("change", e => {
+    busy = false;
+    const f = { [k]: e.target.value };
+    if (k === "volume") f.test_tone = 1;    // new volume audible at once
+    send(f);
+  });
+}
+$("crtOff").addEventListener("click", () => send({ crt: "off" }));
+$("crtOn").addEventListener("click", () => send({ crt: "on" }));
+$("original").addEventListener("click", () => send({ day_cycle: "original" }));
+$("real").addEventListener("click", () => send({ day_cycle: "real" }));
+$("testTone").addEventListener("click", () => send({ test_tone: 1 }));
+$("setTime").addEventListener("click", () => send({ time: Math.round(Date.now() / 1000) }));
+
+
+// Also as a bookmark on the phone home screen: reload when coming back
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); if (typeof loadSimp === "function") loadSimp(); } });
+
+load();
+setInterval(load, 3000);
+setInterval(tick, 250);
+</script>
+</body>
+</html>

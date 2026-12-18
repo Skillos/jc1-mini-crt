@@ -1,0 +1,18 @@
+pc/build/
+pc/jc1-mini-crt
+pc/jc1-mini-crt.exe
+tests/refharness/build/
+reference/*.o
+reference/jc_reborn
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+
+# Johnny Castaway game data is copyrighted: never commit it
+RESOURCE.*
+*.wav
+data/
+
+# Python
+__pycache__/

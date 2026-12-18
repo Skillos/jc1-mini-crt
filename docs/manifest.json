@@ -1,0 +1,13 @@
+{
+  "name": "JC-1 Mini CRT",
+  "version": "1.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "https://raw.githubusercontent.com/Skillos/jc1-mini-crt/main/firmware/bin/jc1-mini-crt.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

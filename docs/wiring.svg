@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1180" viewBox="0 0 1500 1180" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="1500" height="1180" fill="#fafaf6"/>
+<text x="40" y="52" font-size="30" font-weight="bold" fill="#111">Wiring: Waveshare board and MAX98357A</text>
+<text x="40" y="86" font-size="17" font-weight="bold" fill="#555">Board seen from the back, USB-C on the right. View onto the pin header.</text>
+<text x="710" y="120" font-size="15" font-weight="bold" fill="#a02020" text-anchor="middle">do not use 33 to 37 (PSRAM)</text>
+<rect x="180" y="135" width="1120" height="195" rx="10" fill="#1e3a8a"/>
+<text x="170" y="200" font-size="15" font-weight="bold" fill="#333" text-anchor="end">top row</text>
+<text x="170" y="275" font-size="15" font-weight="bold" fill="#333" text-anchor="end">bottom row</text>
+<text x="245" y="155" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">G</text>
+<text x="245" y="325" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">G</text>
+<rect x="228" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<rect x="228" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<text x="335" y="155" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">3V3</text>
+<text x="335" y="325" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">3V3</text>
+<rect x="318" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<rect x="318" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<text x="425" y="155" font-size="17" font-weight="bold" fill="#ffe066" text-anchor="middle">RXD</text>
+<text x="425" y="325" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">SDA</text>
+<rect x="406" y="176" width="38" height="38" fill="#2a6fdb"/>
+<rect x="408" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<circle cx="425" cy="195" r="8" fill="#2a6fdb"/>
+<rect x="408" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<text x="515" y="155" font-size="17" font-weight="bold" fill="#ffe066" text-anchor="middle">TXD</text>
+<text x="515" y="325" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">SCL</text>
+<rect x="496" y="176" width="38" height="38" fill="#1f9e4a"/>
+<rect x="498" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<circle cx="515" cy="195" r="8" fill="#1f9e4a"/>
+<rect x="498" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<text x="605" y="155" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">37</text>
+<text x="605" y="325" font-size="17" font-weight="bold" fill="#ffe066" text-anchor="middle">16</text>
+<rect x="588" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<rect x="586" y="251" width="38" height="38" fill="#e0a800"/>
+<rect x="588" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<circle cx="605" cy="270" r="8" fill="#e0a800"/>
+<text x="695" y="155" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">36</text>
+<text x="695" y="325" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+<rect x="678" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<rect x="678" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<text x="785" y="155" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">35</text>
+<text x="785" y="325" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">0</text>
+<rect x="768" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<rect x="768" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<text x="875" y="155" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">34</text>
+<text x="875" y="325" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">D+</text>
+<rect x="858" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<rect x="858" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<text x="965" y="155" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">33</text>
+<text x="965" y="325" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">D-</text>
+<rect x="948" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<rect x="948" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<text x="1055" y="155" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">G</text>
+<text x="1055" y="325" font-size="17" font-weight="bold" fill="#ffe066" text-anchor="middle">G</text>
+<rect x="1038" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<rect x="1036" y="251" width="38" height="38" fill="#222"/>
+<rect x="1038" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<circle cx="1055" cy="270" r="8" fill="#222"/>
+<text x="1145" y="155" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">BAT</text>
+<text x="1145" y="325" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">VCC</text>
+<rect x="1128" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<rect x="1128" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<text x="1235" y="155" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">5V</text>
+<text x="1235" y="325" font-size="17" font-weight="bold" fill="#ffe066" text-anchor="middle">5V</text>
+<rect x="1218" y="178" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<rect x="1216" y="251" width="38" height="38" fill="#d42a2a"/>
+<rect x="1218" y="253" width="34" height="34" fill="#0d0d0d" stroke="#555"/>
+<circle cx="1235" cy="270" r="8" fill="#d42a2a"/>
+<rect x="285" y="590" width="690" height="255" rx="12" fill="#5b2a8a"/>
+<text x="630" y="715" font-size="30" font-weight="bold" fill="#fff" text-anchor="middle">MAX98357A</text>
+<text x="330" y="767" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">LRC</text>
+<circle cx="330" cy="800" r="15" fill="#1f9e4a"/>
+<circle cx="330" cy="800" r="10" fill="#e0c890"/>
+<text x="430" y="767" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">BCLK</text>
+<circle cx="430" cy="800" r="15" fill="#e0a800"/>
+<circle cx="430" cy="800" r="10" fill="#e0c890"/>
+<text x="530" y="767" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">DIN</text>
+<circle cx="530" cy="800" r="15" fill="#2a6fdb"/>
+<circle cx="530" cy="800" r="10" fill="#e0c890"/>
+<text x="630" y="767" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">GAIN</text>
+<circle cx="630" cy="800" r="10" fill="#e0c890"/>
+<text x="630" y="873" font-size="17" font-weight="bold" fill="#888" text-anchor="middle">free</text>
+<text x="730" y="767" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">SD</text>
+<circle cx="730" cy="800" r="10" fill="#e0c890"/>
+<text x="730" y="873" font-size="17" font-weight="bold" fill="#888" text-anchor="middle">free</text>
+<text x="830" y="767" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">GND</text>
+<circle cx="830" cy="800" r="15" fill="#222"/>
+<circle cx="830" cy="800" r="10" fill="#e0c890"/>
+<text x="930" y="767" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">Vin</text>
+<circle cx="930" cy="800" r="15" fill="#d42a2a"/>
+<circle cx="930" cy="800" r="10" fill="#e0c890"/>
+<rect x="556" y="537" width="148" height="72" fill="#77d077" stroke="#2c7a2c" stroke-width="3"/>
+<text x="593" y="595" font-size="32" text-anchor="middle">−</text><text x="667" y="595" font-size="32" text-anchor="middle">+</text>
+<rect x="1160" y="550" width="180" height="180" rx="14" fill="#1a1a1a"/><circle cx="1250" cy="640" r="65" fill="#3a3a3a"/><circle cx="1250" cy="640" r="38" fill="#c0c4c8"/>
+<text x="1250" y="762" font-size="21" font-weight="bold" fill="#111" text-anchor="middle">Speaker</text>
+<text x="1180" y="797" font-size="17" font-weight="bold" fill="#d42a2a">red → +</text><text x="1180" y="822" font-size="17" font-weight="bold" fill="#222">black → −</text>
+<polyline points="594,537 594,495 1230,495 1230,550" fill="none" stroke="#222" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="667,537 667,518 1200,518 1200,550" fill="none" stroke="#d42a2a" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="425,195 425,235 470,235 470,375 62,375 62,968 530,968 530,800" fill="none" stroke="#2a6fdb" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="515,195 515,235 560,235 560,395 82,395 82,945 330,945 330,800" fill="none" stroke="#1f9e4a" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="605,270 605,415 104,415 104,925 430,925 430,800" fill="none" stroke="#e0a800" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="1055,270 1055,435 126,435 126,902 830,902 830,800" fill="none" stroke="#222" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="1235,270 1235,455 148,455 148,880 930,880 930,800" fill="none" stroke="#d42a2a" stroke-width="5" stroke-linejoin="round"/>
+<text x="40" y="1015" font-size="17" font-weight="bold" fill="#111">Connections (Dupont wires: plug into the board header, socket onto the amplifier pins):</text>
+<rect x="40" y="1031" width="30" height="20" fill="#d42a2a"/><text x="85" y="1047" font-size="17" font-weight="bold">Vin</text><text x="175" y="1047" font-size="17" font-weight="bold">→ 5V</text><text x="270" y="1047" font-size="17" font-weight="bold">bottom row, far right</text>
+<rect x="40" y="1059" width="30" height="20" fill="#222"/><text x="85" y="1075" font-size="17" font-weight="bold">GND</text><text x="175" y="1075" font-size="17" font-weight="bold">→ G</text><text x="270" y="1075" font-size="17" font-weight="bold">bottom row, 10th from the left</text>
+<rect x="40" y="1087" width="30" height="20" fill="#e0a800"/><text x="85" y="1103" font-size="17" font-weight="bold">BCLK</text><text x="175" y="1103" font-size="17" font-weight="bold">→ 16</text><text x="270" y="1103" font-size="17" font-weight="bold">bottom row, 5th from the left (GPIO16)</text>
+<rect x="40" y="1115" width="30" height="20" fill="#1f9e4a"/><text x="85" y="1131" font-size="17" font-weight="bold">LRC</text><text x="175" y="1131" font-size="17" font-weight="bold">→ TXD</text><text x="270" y="1131" font-size="17" font-weight="bold">top row, 4th from the left (GPIO43)</text>
+<rect x="40" y="1143" width="30" height="20" fill="#2a6fdb"/><text x="85" y="1159" font-size="17" font-weight="bold">DIN</text><text x="175" y="1159" font-size="17" font-weight="bold">→ RXD</text><text x="270" y="1159" font-size="17" font-weight="bold">top row, 3rd from the left (GPIO44)</text>
+<text x="830" y="1047" font-size="17" font-weight="bold" fill="#111">GAIN and SD stay unconnected:</text>
+<text x="830" y="1073" font-size="17" font-weight="bold" fill="#555">amplifier on, mono, 9 dB.</text>
+<text x="830" y="1117" font-size="17" font-weight="bold" fill="#a02020">Unplug USB before wiring.</text>
+<rect x="583" y="309" width="44" height="22" rx="4" fill="#1e3a8a" stroke="#ffe066" stroke-width="1.5"/><text x="605" y="326" font-size="17" font-weight="bold" fill="#ffe066" text-anchor="middle">16</text>
+<rect x="1033" y="309" width="44" height="22" rx="4" fill="#1e3a8a" stroke="#ffe066" stroke-width="1.5"/><text x="1055" y="326" font-size="17" font-weight="bold" fill="#ffe066" text-anchor="middle">G</text>
+<rect x="1213" y="309" width="44" height="22" rx="4" fill="#1e3a8a" stroke="#ffe066" stroke-width="1.5"/><text x="1235" y="326" font-size="17" font-weight="bold" fill="#ffe066" text-anchor="middle">5V</text>
+</svg>

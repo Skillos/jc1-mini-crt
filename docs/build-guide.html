@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JC-1 Mini CRT: Build guide</title>
+<!-- Source of build-guide.pdf. Print to PDF with Chromium, A4, background graphics on. -->
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  body { font: 10.5pt/1.45 "DejaVu Sans", Arial, sans-serif; color: #222; margin: 0; }
+  h1 { font-size: 30pt; margin: 0 0 4pt; }
+  h2 { font-size: 16pt; margin: 0 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid #1e3a8a; color: #1e3a8a; }
+  h3 { font-size: 12pt; margin: 14pt 0 4pt; }
+  section { page-break-before: always; }
+  .cover { text-align: center; padding-top: 30mm; }
+  .cover .sub { font-size: 14pt; color: #555; margin: 0 0 14mm; }
+  .cover img { width: 150mm; }
+  .cover .foot { margin-top: 14mm; color: #666; font-size: 10pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9.5pt; }
+  th, td { border: 1px solid #ccc; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #eef1f8; }
+  img.wide { width: 100%; }
+  img.half { width: 48%; }
+  .row { display: flex; gap: 4%; margin: 6pt 0; }
+  .row img { width: 48%; }
+  .note { background: #fff4d6; border-left: 4px solid #e0a800; padding: 6pt 10pt; margin: 8pt 0; }
+  .warn { background: #fde8e8; border-left: 4px solid #a02020; padding: 6pt 10pt; margin: 8pt 0; }
+  ol.steps > li { margin-bottom: 8pt; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #f0f0f0; padding: 0 3pt; }
+  .small { font-size: 9pt; color: #555; }
+  a { color: #1e3a8a; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>JC-1 Mini CRT</h1>
+  <p class="sub">A tiny 3D-printed CRT monitor for Johnny Castaway<br>Build guide</p>
+  <!-- PHOTO 01: finished monitor at an angle from the front, Johnny on the island -->
+  <img src="../case/images/model.png" alt="JC-1 Mini CRT">
+  <p class="foot">github.com/Skillos/jc1-mini-crt<br>
+  Firmware GPLv3, case CC BY-NC-SA 4.0. No game data included.</p>
+</div>
+
+<section>
+<h2>1. Overview</h2>
+<p>The JC-1 Mini CRT is a small monitor in the style of an 80s office terminal.
+Inside sits a Waveshare ESP32-S3 board with a 2.8 inch touch display. It runs
+the 1992 screensaver <b>Johnny Castaway</b> (pixel-identical to the open source
+engine jc_reborn) and ten original screensavers. A small amplifier and speaker
+play the sounds, Wi-Fi keeps the clock right, and a web page lets you change
+the settings from your phone.</p>
+
+<div class="note"><b>Game data:</b> Johnny Castaway is © Sierra/Dynamix. The
+firmware contains none of the original files. You need <code>RESOURCE.MAP</code>
+and <code>RESOURCE.001</code> (and optionally the <code>sound*.wav</code> files)
+from your own copy of the original screensaver.</div>
+
+<h3>Steps at a glance</h3>
+<ol>
+  <li>Buy the parts (section 2).</li>
+  <li>Print the case (section 3).</li>
+  <li>Flash the firmware and prepare the SD card (section 4).</li>
+  <li>Wire the amplifier (section 5).</li>
+  <li>Assemble (section 6).</li>
+  <li>First start and settings (section 7).</li>
+</ol>
+<p>Time: about 2 hours of work plus around 10 hours of printing.
+Difficulty: easy. No soldering on the electronics, only the heat-set
+inserts need a soldering iron.</p>
+
+<h3>Tools</h3>
+<ul>
+  <li>Soldering iron with a heat-set insert tip (or a normal conical tip)</li>
+  <li>2.5 mm hex key with a <b>long shaft</b> (at least 60 mm, for the stand screws)</li>
+  <li>Small screwdriver for the speaker terminal of the amplifier</li>
+  <li>A drop of glue (super glue or PVA) for the button and knobs</li>
+  <li>Computer with Chrome or Edge and a USB-C data cable</li>
+</ul>
+</section>
+
+<section>
+<h2>2. Parts</h2>
+<p>Links and shop names are examples only. Listings change often, search for
+the exact part name if a link is gone.</p>
+<table>
+  <tr><th>Part</th><th>Qty</th><th>Notes and example source</th></tr>
+  <tr><td><b>Waveshare ESP32-S3-Touch-LCD-2.8B</b></td><td>1</td>
+      <td>Must be the <b>2.8B</b> (480x640 RGB display with GT911 touch). Other
+      2.8 inch versions have a different display and pinout.
+      Waveshare shop, Amazon, AliExpress.</td></tr>
+  <tr><td><b>MAX98357A</b> I2S amplifier breakout</td><td>1</td>
+      <td>Often sold as "HW-792" or "MAX98357 I2S 3W class D amplifier".
+      The Adafruit version (product 3006) also works.</td></tr>
+  <tr><td>Speaker <b>8 Ω, 27 x 30 x 15 mm</b></td><td>1</td>
+      <td>Small rectangular speaker with two mounting tabs 44 mm apart,
+      often listed as "2030 speaker 8 ohm 1W".</td></tr>
+  <tr><td>USB-C extension, <b>15 cm ribbon cable</b></td><td>1</td>
+      <td>Panel socket on one end, right-angle (90°) plug on the other.
+      Socket body 11 x 5.5 x 24 mm. Search for "USB C FPC ribbon extension
+      cable panel mount".</td></tr>
+  <tr><td>microSD card</td><td>1</td><td>Any size, formatted FAT32.</td></tr>
+  <tr><td>Dupont jumper wires, female to female</td><td>5</td>
+      <td>About 10 cm long. The amplifier sits in the back part, so give
+      them some slack.</td></tr>
+  <tr><td>M3 heat-set inserts</td><td>14</td><td>For 4.0 mm holes, up to 8 mm long (e.g. M3 x 5.7).</td></tr>
+  <tr><td>M3 x 10 socket head screws</td><td>14</td><td>One length for everything.</td></tr>
+  <tr><td>5 mm LED</td><td>1</td><td>Optional, decoration only, not connected.</td></tr>
+  <tr><td>PLA filament</td><td></td><td>Grey (about 150 g) and black (a few grams for the logo).</td></tr>
+</table>
+<!-- PHOTO 09: all purchased parts laid out: board, amplifier, speaker, USB cable, SD card, wires, inserts, screws, LED -->
+</section>
+
+<section>
+<h2>3. Printing</h2>
+<p>The STL files are in <code>case/stl/</code>. All parts print without supports.</p>
+<table>
+  <tr><th>File</th><th>Orientation</th><th>Colour</th></tr>
+  <tr><td><code>front.stl</code> + <code>logo.stl</code></td><td>face down (window on the bed)</td><td>grey + black logo</td></tr>
+  <tr><td><code>back.stl</code></td><td>back wall down</td><td>grey</td></tr>
+  <tr><td><code>display_bracket_top.stl</code>, <code>display_bracket_bottom.stl</code></td><td>back side down</td><td>grey</td></tr>
+  <tr><td><code>speaker_bracket.stl</code></td><td>back side down</td><td>grey</td></tr>
+  <tr><td><code>usb_clamp.stl</code></td><td>front side down</td><td>grey</td></tr>
+  <tr><td><code>stand.stl</code></td><td>bottom down (the STL comes tilted: use "lay on face" on the bottom)</td><td>grey</td></tr>
+  <tr><td><code>button.stl</code>, <code>knob_1.stl</code>, <code>knob_2.stl</code></td><td>front side down</td><td>grey</td></tr>
+</table>
+
+<h3>Settings used for the prototype</h3>
+<ul>
+  <li>Bambu Lab printer, 0.4 mm nozzle, 0.2 mm layer height, PLA</li>
+  <li>No supports, standard walls and infill</li>
+  <li>Z-seam on the back or another hidden spot (otherwise it shows in the window chamfer)</li>
+</ul>
+
+<h3>The logo inlay</h3>
+<p>The logo "JC-1" and the trim line are a separate 0.6 mm part that sits flush
+in the front. Load <code>front.stl</code> and <code>logo.stl</code> together as one
+multi-part object (in Bambu Studio or OrcaSlicer: import both, answer "yes" to
+"load as a single object with multiple parts") and give the logo part black filament.
+Because the logo shares the first layers with the front, this needs a
+multi-colour setup such as an AMS. Without one, print the front alone in
+grey (the logo pocket stays empty, which also looks fine) or fill the pocket
+with paint.</p>
+<!-- PHOTO 02: printed parts laid out on the table, all eleven parts -->
+<!-- PHOTO 10: front face on the build plate right after printing, logo in black -->
+
+<div class="row">
+  <img src="../case/images/front.png" alt="Front">
+  <img src="../case/images/back.png" alt="Back">
+</div>
+</section>
+
+<section>
+<h2>4. Firmware and SD card</h2>
+<p>Flash the board before you build it into the case, so you can test it on
+the desk.</p>
+<h3>Flash from the browser</h3>
+<ol class="steps">
+  <li>Open <b>skillos.github.io/jc1-mini-crt</b> in Chrome or Edge on a computer.</li>
+  <li>Connect the board with a USB-C <b>data</b> cable.</li>
+  <li>Click <b>Install</b>, choose the serial port and confirm. Erasing the flash is fine.</li>
+  <li>When it is done, unplug and plug the board back in.</li>
+</ol>
+<p class="small">If no port shows up: hold the BOOT button, plug in USB, release BOOT and try
+again. Alternatively flash <code>firmware/bin/jc1-mini-crt.bin</code> at address <code>0x0</code>
+with esptool.</p>
+
+<h3>Prepare the SD card</h3>
+<ol class="steps">
+  <li>Format the microSD card as FAT32.</li>
+  <li>Copy <code>RESOURCE.MAP</code> and <code>RESOURCE.001</code> from your copy of
+      Johnny Castaway into the root folder of the card. Optionally add
+      <code>sound0.wav</code> ... <code>sound24.wav</code> for sound.</li>
+  <li>Insert the card into the slot of the board.</li>
+</ol>
+
+<h3>Test on the desk</h3>
+<p>Power the board. You see a short test image (white border, red, green and
+blue corners), then Johnny on his island. Error colours:</p>
+<table>
+  <tr><th>Screen</th><th>Meaning</th></tr>
+  <tr><td>red</td><td>SD card not readable (not FAT32, not inserted)</td></tr>
+  <tr><td>orange</td><td>game data missing on the card</td></tr>
+  <tr><td>backlight blinking</td><td>display could not be set up</td></tr>
+</table>
+<!-- PHOTO 11: bare board on the desk showing Johnny, before assembly -->
+</section>
+
+<section>
+<h2>5. Wiring</h2>
+<p>The amplifier is connected with five Dupont wires to the pin header on the
+back of the board. Nothing has to be soldered if your amplifier came with
+pins already soldered on (otherwise solder the pin header first).</p>
+<div class="warn"><b>Unplug USB before wiring.</b> Do not use the pins
+33 to 37: they belong to the PSRAM.</div>
+<img class="wide" src="wiring.png" alt="Wiring diagram">
+<table>
+  <tr><th>MAX98357A</th><th>Board</th><th>Where</th></tr>
+  <tr><td>Vin</td><td>5V</td><td>bottom row, far right</td></tr>
+  <tr><td>GND</td><td>G</td><td>bottom row, 10th from the left</td></tr>
+  <tr><td>BCLK</td><td>16</td><td>bottom row, 5th from the left (GPIO16)</td></tr>
+  <tr><td>LRC</td><td>TXD</td><td>top row, 4th from the left (GPIO43)</td></tr>
+  <tr><td>DIN</td><td>RXD</td><td>top row, 3rd from the left (GPIO44)</td></tr>
+</table>
+<p>GAIN and SD stay unconnected (amplifier on, mono, 9 dB). Speaker: red wire
+to <b>+</b>, black wire to <b>−</b> of the screw terminal.</p>
+<!-- PHOTO 12: close-up of the pin header with the five wires plugged in -->
+</section>
+
+<section>
+<h2>6. Assembly</h2>
+<ol class="steps">
+  <li><b>Heat-set inserts.</b> Press the 14 inserts in with the soldering iron:
+    front (4 display bosses, 4 case bosses, 2 speaker posts, 2 from outside
+    into the two ribs on the bottom) and back (2 in the USB block, from the front).
+    <!-- PHOTO 03: heat inserts being set with the soldering iron --></li>
+  <li><b>Display.</b> Lay the display glass first into the glass pocket of the
+    front, USB-C of the board on the right (seen from the back). Put the two
+    brackets with their centring pins onto the standoffs of the board and
+    screw them on, 2x M3 x 10 each. The bracket presses the glass gently.
+    No glue.
+    <!-- PHOTO 04: display in the front with both brackets screwed in --></li>
+  <li><b>Speaker.</b> Place the speaker on the left side wall with the sound
+    side towards the grille. Screw the speaker bracket on with 2x M3 x 10.
+    <!-- PHOTO 05: speaker and bracket in place --></li>
+  <li><b>USB socket.</b> Push the USB-C socket from the front into the holder
+    block of the back part. Put the clamp over the ribbon cable and screw it on
+    with 2x M3 x 10. Plug the right-angle plug into the board.
+    <!-- PHOTO 06: back part with USB socket, clamp and amplifier --></li>
+  <li><b>Amplifier.</b> Connect the speaker and the five wires (section 5), then
+    slide the amplifier from the top into the two rails of the back part. It
+    stands on the USB block and only goes in part of the way, that is fine.</li>
+  <li><b>Close the case.</b> Insert the SD card. Put the back on and screw it
+    on with 4x M3 x 10 from behind.
+    <!-- PHOTO 07: open case with all wires plugged in, just before closing --></li>
+  <li><b>Decoration.</b> Glue the button and the two knobs into their holes on
+    the front. Push the LED in from the inside (its collar rests on the inside).</li>
+  <li><b>Stand.</b> Screw the stand to the bottom with 2x M3 x 10 from below.
+    The screw heads sit deep in the shaft, so you need the long hex key.
+    <!-- PHOTO 08: stand from below with the two screws --></li>
+</ol>
+<div class="row">
+  <img src="../case/images/usb-holder.png" alt="USB holder block">
+  <img src="../case/images/stand-bottom.png" alt="Stand from below">
+</div>
+</section>
+
+<section>
+<h2>7. First start and settings</h2>
+<p>Plug in USB-C at the back. After the test image Johnny starts.
+<b>Long press</b> the screen for 1.5 seconds to open the settings.</p>
+<table>
+  <tr><th>Setting</th><th>What it does</th></tr>
+  <tr><td>Program</td><td>Johnny, Rotate (Johnny and a random screensaver take turns every 30 minutes) or one screensaver</td></tr>
+  <tr><td>Brightness, CRT</td><td>display brightness; CRT look with darker edges and rounded corners</td></tr>
+  <tr><td>Volume, Test</td><td>volume; Test plays a short tone</td></tr>
+  <tr><td>Day/Night</td><td><i>Original</i>: as in 1992 (night when the hour modulo 8 is 0 or 7). <i>Real time</i>: sunrise and sunset in your time zone</td></tr>
+  <tr><td>Clock: Set</td><td>date, time and <b>time zone</b></td></tr>
+  <tr><td>Clock: Wi-Fi</td><td>choose your network and type the password</td></tr>
+</table>
+<!-- PHOTO 13: settings page on the display, finger on the screen -->
+
+<h3>Recommended first steps</h3>
+<ol>
+  <li>Open <b>Clock, Wi-Fi</b>, choose your network and enter the password.
+      The clock is set from the internet.</li>
+  <li>Open <b>Clock, Set</b> and choose your <b>time zone</b> (default is UTC).</li>
+  <li>Pick a program and close with <b>Done</b>.</li>
+</ol>
+
+<h3>Web page</h3>
+<p>With Wi-Fi the board shows its address on the Wi-Fi page, for example
+<code>http://192.168.1.50</code>. Open it on any phone or computer in your home
+network to change the same settings. There is no password, so only use it at
+home. Tip: give the monitor a fixed IP address in your router.</p>
+<!-- PHOTO 14: web page on a phone next to the monitor -->
+
+<h3>Without Wi-Fi</h3>
+<p>Set the clock on the display, or put a text file <code>time.txt</code> with
+<code>YYYY-MM-DD HH:MM</code> (local time) on the SD card. It is read at startup and
+renamed to <code>time_ok.txt</code>. The board has no clock battery: without
+Wi-Fi the time is lost when it is unplugged.</p>
+<p>All settings are stored in <code>johnny.cfg</code> on the SD card (plain text,
+including the Wi-Fi password).</p>
+</section>
+
+<section>
+<h2>8. Troubleshooting</h2>
+<table>
+  <tr><th>Problem</th><th>Solution</th></tr>
+  <tr><td>Red screen after the test image</td><td>SD card not readable. Format it as FAT32 and check it is fully inserted.</td></tr>
+  <tr><td>Orange screen</td><td><code>RESOURCE.MAP</code> or <code>RESOURCE.001</code> missing in the root folder of the card.</td></tr>
+  <tr><td>No sound</td><td>Check the five wires and the speaker terminal, try <b>Test</b> on the settings page. Johnny is silent without the <code>sound*.wav</code> files, the test tone works anyway. The web page shows audio errors.</td></tr>
+  <tr><td>Wrong time</td><td>Choose your time zone under Clock, Set. Without Wi-Fi the time is lost when the power is off.</td></tr>
+  <tr><td>Picture upside down</td><td>The board must be mounted with its USB-C port on the right (seen from the back).</td></tr>
+  <tr><td>No serial port in the web flasher</td><td>Use a data cable (not a charge-only cable). Hold BOOT while plugging in.</td></tr>
+  <tr><td>Image corners cut off by the window</td><td>Switch the CRT look on: it rounds the corners to match the window.</td></tr>
+  <tr><td>Display glass loose</td><td>Check that the brackets sit on the board standoffs with their pins.</td></tr>
+</table>
+
+<h3>Credits and licence</h3>
+<p class="small">Engine based on jc_reborn by Jérémie Guillaume (GPLv3), which builds on
+JCOS by Hans Milling. Font font8x8 by Daniel Hepper (public domain).
+Johnny Castaway is © 1992 Sierra On-Line / Dynamix; this project is not
+affiliated with them and contains none of the original data.
+Firmware: GNU GPL v3. Case: CC BY-NC-SA 4.0.</p>
+<p class="small">Source, STL files and updates: github.com/Skillos/jc1-mini-crt</p>
+</section>
+
+</body>
+</html>
