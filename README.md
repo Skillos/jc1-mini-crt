@@ -96,7 +96,8 @@ data.
   type password)
 - *Story day* (top right): Johnny's story runs over 11 days, one step for
   every new calendar day the monitor runs. After day 11 it starts again by
-  itself. *Restart* (tap twice) begins again at day 1 with the next scene.
+  itself. *Restart* (tap twice) begins again at day 1. The monitor
+  restarts briefly, so the island and the raft match day 1.
 
 **Web page:** once connected to Wi-Fi, the address is shown on the Wi-Fi
 page (for example `http://192.168.1.50`). The page has the same settings

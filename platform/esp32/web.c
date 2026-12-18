@@ -77,7 +77,8 @@ int webApply(Settings *s)
     // read the story file only in the engine task (HOME is set there),
     // at most every 10 s: the day only changes at the start of a scene sequence
     uint32_t ms = xTaskGetTickCount() * portTICK_PERIOD_MS;
-    if (flags & P_STORY) {
+    int storyReset = flags & P_STORY;
+    if (storyReset) {
         flags &= ~P_STORY;                  // no setting, nothing to save
         cfgStoryReset();
         shownStory = 0;
@@ -101,7 +102,10 @@ int webApply(Settings *s)
     shown = *s;
     xSemaphoreGive(lock);
 
-    // new time zone like a new time: restart so day and night are right
+    // new time zone or story like a new time: restart so day and
+    // night are right and island and raft match the new story day
+    if (storyReset)
+        return 2;
     return !flags ? 0 : (flags & (P_TIME | P_ZONE)) ? 2 : 1;
 }
 

@@ -151,7 +151,7 @@ $("real").addEventListener("click", () => send({ day_cycle: "real" }));
 $("testTone").addEventListener("click", () => send({ test_tone: 1 }));
 $("setTime").addEventListener("click", () => send({ time: Math.round(Date.now() / 1000) }));
 $("storyReset").addEventListener("click", () => {
-  if (confirm("Restart Johnny's story at day 1? It starts with the next scene."))
+  if (confirm("Restart Johnny's story at day 1? The monitor restarts briefly."))
     send({ story_reset: 1 });
 });
 

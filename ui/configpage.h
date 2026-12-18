@@ -32,7 +32,8 @@ typedef struct {
     void     (*webAddress)(char *text, int len);  // address of the web page, empty without Wi-Fi
 
     /* Apply changes from the web page to s (may be NULL).
-     * Result: 0 nothing, 1 settings changed, 2 clock set as well */
+     * Result: 0 nothing, 1 settings changed, 2 clock set as well
+     * or story restarted */
     int      (*remote)(Settings *s);
 
     void     (*testSound)(void);        // short test tone (may be NULL)
@@ -47,7 +48,8 @@ typedef struct {
 /* Shows the page until "Done" is pressed or there is no touch for two
  * minutes. Changes are in s afterwards (the caller saves them). A touch
  * still present when the page opens is ignored.
- * Result: 1 if the clock was set or synced over Wi-Fi. */
+ * Result: 1 if the clock was set, synced over Wi-Fi or the
+ * story was restarted (the board then restarts if Johnny is showing). */
 int configPageRun(const UiHost *h, Settings *s);
 
 /* Draws the page once without input into frame (for tests on the PC).

@@ -11,7 +11,7 @@
 void webStart(const Settings *s);
 
 /* Call from the engine task (UiHost.remote): applies changes from the
- * web page to s. Result: 0 nothing, 1 changed, 2 clock set as well */
+ * web page to s. Result: 0 nothing, 1 changed, 2 restart needed (clock, time zone, story) */
 int  webApply(Settings *s);
 
 #endif

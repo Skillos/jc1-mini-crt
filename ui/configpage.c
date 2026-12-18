@@ -533,6 +533,7 @@ int configPageRun(const UiHost *h, Settings *s)
                         h->storyReset();
                     storyDay = h->storyDay ? h->storyDay() : 0;
                     storyArmed = 0;
+                    timeChanged = 1;        // like a new time: restart, raft back to day 1
                 }
                 break;
             case B_DONE:
