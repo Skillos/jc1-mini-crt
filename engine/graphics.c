@@ -28,6 +28,9 @@
  *  goes through platform/platform.h. The drawing behaviour of the
  *  SDL version (clip rectangles, colour key, clipping when blitting)
  *  is reproduced exactly, the image stays pixel-identical to jc_reborn.
+ *  Transparent layers are skipped 4 pixels at a time (on the
+ *  ESP32 they are in PSRAM), grUpdateDisplay() measures composing and
+ *  display for the speed measurement (eventsAddParts).
  */
 
 #include <stdio.h>
@@ -136,7 +139,22 @@ static void grBlit(const GrLayer *src, int sx, int sy, int w, int h,
         uint8 *d       = dst->pixels + (dy + row) * dst->w + dx;
 
         if (src->hasKey) {
-            for (int i=0; i < w; i++)
+            // 4 pixels at a time: skip if all are PLAT_COLOR_KEY,
+            // otherwise one by one as before (same result)
+            const uint32 allKey = PLAT_COLOR_KEY * 0x01010101u;
+            int i = 0;
+            while (i < w && ((uintptr_t) (s + i) & 3))
+                { if (!grIsKey[s[i]]) d[i] = s[i]; i++; }
+            for (; i + 4 <= w; i += 4) {
+                uint32 v;
+                memcpy(&v, s + i, 4);       // aligned, becomes a single load
+                if (v == allKey)
+                    continue;
+                for (int k=i; k < i + 4; k++)
+                    if (!grIsKey[s[k]])
+                        d[k] = s[k];
+            }
+            for (; i < w; i++)
                 if (!grIsKey[s[i]])
                     d[i] = s[i];
         }
@@ -283,6 +301,8 @@ void grUpdateDisplay(struct TTtmThread *ttmBackgroundThread,
                      struct TTtmThread *ttmThreads,
                      struct TTtmThread *ttmHolidayThread)
 {
+    uint32 t0 = platTicks();       // JC-1 Mini CRT: speed measurement
+
     // Blit the background
     if (grBackgroundSfc != NULL)
         grBlitAll(grBackgroundSfc, grScreen, 0, 0);
@@ -301,11 +321,15 @@ void grUpdateDisplay(struct TTtmThread *ttmBackgroundThread,
         if (ttmHolidayThread->isRunning)
             grBlitAll(ttmHolidayThread->ttmLayer, grScreen, 0, 0);
 
+    uint32 t1 = platTicks();
+
     // Wait for the tick ...
     eventsWaitTick(grUpdateDelay);
 
     // ... and refresh the display
+    uint32 t2 = platTicks();
     grPresent();
+    eventsAddParts(t1 - t0, platTicks() - t2);
 }
 
 

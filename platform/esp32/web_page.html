@@ -114,7 +114,8 @@ function show(s) {
   $("wifi").textContent = "Wi-Fi: " + s.wifi;
   $("speed").textContent = s.speed < 0 ? "Johnny speed: no Johnny scenes in the last 30 s"
     : "Johnny speed: " + (s.speed / 10).toFixed(1) + " % (PC reference about 97 %), last 30 s: "
-      + s.late + " of " + s.frames + " frames late, work " + s.work + " ms per frame";
+      + s.late + " of " + s.frames + " frames late, work " + s.work + " ms per frame (layers "
+      + s.compose + ", display " + s.display + ")";
   $("audio").textContent = "Audio: " + s.audio + ", free memory: internal " + Math.round(s.memory / 1024)
     + " KB, PSRAM " + Math.round(s.psram / 1024) + " KB (largest block " + Math.round(s.psramblock / 1024) + " KB)";
   offset = s.time - Date.now() / 1000;

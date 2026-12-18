@@ -94,10 +94,12 @@ static void printStats(void)
     fprintf(stderr, "heap peak while playing:          %zu KB\n", heapPeak / 1024);
     EvSpeed sp;
     eventsSpeed(&sp);
-    if (sp.frames && sp.actualMs)
-        fprintf(stderr, "speed: %.1f %% (%u frames, %u late, work %.1f ms per frame)\n",
+    if (sp.frames && sp.actualMs && sp.parts)
+        fprintf(stderr, "speed: %.1f %% (%u frames, %u late, work %.1f ms per frame, "
+                "layers %.1f, display %.1f)\n",
                 100.0 * sp.wantedMs / sp.actualMs, sp.frames, sp.late,
-                (double) sp.workMs / sp.frames);
+                (double) sp.workMs / sp.frames, (double) sp.composeMs / sp.parts,
+                (double) sp.presentMs / sp.parts);
 }
 
 

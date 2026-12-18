@@ -333,15 +333,17 @@ void lcdPresent(const uint8_t *frame, const uint8_t palette[][3], int numColors)
         }
     }
 
-    // Which image columns have changed?
+    // Which image columns have changed? Copy changed rows into
+    // prevFrame right away (one pass, PSRAM is the bottleneck)
     if (fullRedraw) {
         minX = 0;
         maxX = 639;
+        memcpy(prevFrame, frame, 640 * 480);
     }
     else {
         for (int y=0; y < 480; y++) {
             const uint8_t *a = frame + y * 640;
-            const uint8_t *b = prevFrame + y * 640;
+            uint8_t *b = prevFrame + y * 640;
             if (memcmp(a, b, 640) == 0)
                 continue;
             int l = 0, r = 639;
@@ -349,13 +351,12 @@ void lcdPresent(const uint8_t *frame, const uint8_t palette[][3], int numColors)
             while (a[r] == b[r]) r--;
             if (l < minX) minX = l;
             if (r > maxX) maxX = r;
+            memcpy(b + l, a + l, (size_t) (r - l + 1));
         }
     }
 
     if (maxX < 0)
         return;     // nothing changed
-
-    memcpy(prevFrame, frame, 640 * 480);
     fullRedraw = false;
 
     // image columns minX..maxX correspond to panel rows

@@ -96,10 +96,15 @@ int webApply(Settings *s)
         d.wantedMs = now.wantedMs - speedLast.wantedMs;
         d.actualMs = now.actualMs - speedLast.actualMs;
         d.workMs = now.workMs - speedLast.workMs;
-        if (d.frames && d.actualMs)
-            ESP_LOGI(TAG, "Johnny speed %u %%, %u of %u frames late, work %u ms per frame",
+        d.parts = now.parts - speedLast.parts;
+        d.composeMs = now.composeMs - speedLast.composeMs;
+        d.presentMs = now.presentMs - speedLast.presentMs;
+        if (d.frames && d.actualMs && d.parts)
+            ESP_LOGI(TAG, "Johnny speed %u %%, %u of %u frames late, work %u ms per frame "
+                     "(layers %u, display %u)",
                      (unsigned) (100 * d.wantedMs / d.actualMs), (unsigned) d.late,
-                     (unsigned) d.frames, (unsigned) (d.workMs / d.frames));
+                     (unsigned) d.frames, (unsigned) (d.workMs / d.frames),
+                     (unsigned) (d.composeMs / d.parts), (unsigned) (d.presentMs / d.parts));
         xSemaphoreTake(lock, portMAX_DELAY);
         speedShown = d;
         xSemaphoreGive(lock);
@@ -211,10 +216,12 @@ static esp_err_t getStatus(httpd_req_t *req)
         (unsigned) heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM));
     CAT(",\"story_day\":%d", story);
     // speed in per mille, -1 without Johnny in the last 30 s
-    CAT(",\"speed\":%d,\"frames\":%u,\"late\":%u,\"work\":%u",
+    CAT(",\"speed\":%d,\"frames\":%u,\"late\":%u,\"work\":%u,\"compose\":%u,\"display\":%u",
         sp.frames && sp.actualMs ? (int) (1000ull * sp.wantedMs / sp.actualMs) : -1,
         (unsigned) sp.frames, (unsigned) sp.late,
-        sp.frames ? (unsigned) (sp.workMs / sp.frames) : 0);
+        sp.frames ? (unsigned) (sp.workMs / sp.frames) : 0,
+        sp.parts ? (unsigned) (sp.composeMs / sp.parts) : 0,
+        sp.parts ? (unsigned) (sp.presentMs / sp.parts) : 0);
     CAT(",\"night\":%d,\"time\":%lld,\"wifi\":",
         nightBySetting(s.realDayCycle, now), (long long) now);
     jsonStr(buf, SIZE, wifi);

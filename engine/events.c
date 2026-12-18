@@ -134,6 +134,14 @@ void eventsWaitTick(uint16 delay)
 }
 
 
+void eventsAddParts(uint32 composeMs, uint32 presentMs)
+{
+    speed.composeMs += composeMs;
+    speed.presentMs += presentMs;
+    speed.parts++;
+}
+
+
 void eventsSpeed(EvSpeed *out)
 {
     *out = speed;

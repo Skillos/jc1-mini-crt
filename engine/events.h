@@ -29,9 +29,12 @@ void eventsWaitTick(uint16 delay);
 /* JC-1 Mini CRT: speed measurement, totals since start. wantedMs: frame times
  * from the scripts, actualMs: time actually passed, workMs: of that, work
  * (scripts, layers, display), late: frames whose work took longer
- * than planned. Speed = wantedMs / actualMs. */
+ * than planned. Speed = wantedMs / actualMs. composeMs and presentMs:
+ * composing the layers and display, each summed over parts frames. */
 typedef struct {
     uint32 frames, late, wantedMs, actualMs, workMs;
+    uint32 parts, composeMs, presentMs;
 } EvSpeed;
 void eventsSpeed(EvSpeed *out);
+void eventsAddParts(uint32 composeMs, uint32 presentMs);
 
