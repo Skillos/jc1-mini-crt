@@ -19,8 +19,12 @@ CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=65536
 CONFIG_SPIRAM_FETCH_INSTRUCTIONS=y
 CONFIG_SPIRAM_RODATA=y
 
-# RGB display: stable during flash and PSRAM access
-CONFIG_LCD_RGB_RESTART_IN_VSYNC=y
+# RGB display: do NOT restart on every VSYNC. With it the driver
+# (IDF 5.3) never resets its bounce buffer count: if a single DMA end is
+# lost under PSRAM load, it keeps filling the wrong buffer and the
+# picture stays shifted by 10 pixels (seen on the board). Without
+# the option it counts per frame and restarts only after a loss.
+# CONFIG_LCD_RGB_RESTART_IN_VSYNC is not set
 
 # Console over USB (GPIO43/44 are used for audio)
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
