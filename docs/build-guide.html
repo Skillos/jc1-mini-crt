@@ -13,15 +13,22 @@
   section { page-break-before: always; }
   .cover { text-align: center; padding-top: 30mm; }
   .cover .sub { font-size: 14pt; color: #555; margin: 0 0 14mm; }
-  .cover img { width: 150mm; }
+  .cover img { height: 150mm; border-radius: 4pt; }
   .cover .foot { margin-top: 14mm; color: #666; font-size: 10pt; }
   table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9.5pt; }
   th, td { border: 1px solid #ccc; padding: 4pt 6pt; text-align: left; vertical-align: top; }
   th { background: #eef1f8; }
-  img.wide { width: 100%; }
+  img.wide { display: block; margin: 6pt auto; max-width: 100%; max-height: 90mm; }
+  img.full { width: 100%; }
   img.half { width: 48%; }
   .row { display: flex; gap: 4%; margin: 6pt 0; }
-  .row img { width: 48%; }
+  .row img { width: 48%; max-height: 80mm; object-fit: cover; }
+  .row3 { display: flex; gap: 2%; margin: 6pt 0; }
+  .row3 img { width: 32%; }
+  .row4 { display: flex; gap: 2%; margin: 6pt 0; }
+  .row4 img { width: 23.5%; }
+  img { break-inside: avoid; border-radius: 3pt; }
+  .cap { font-size: 9pt; color: #555; margin: 0 0 8pt; }
   .note { background: #fff4d6; border-left: 4px solid #e0a800; padding: 6pt 10pt; margin: 8pt 0; }
   .warn { background: #fde8e8; border-left: 4px solid #a02020; padding: 6pt 10pt; margin: 8pt 0; }
   ol.steps > li { margin-bottom: 8pt; }
@@ -35,8 +42,7 @@
 <div class="cover">
   <h1>JC-1 Mini CRT</h1>
   <p class="sub">A tiny 3D-printed CRT monitor for Johnny Castaway<br>Build guide</p>
-  <!-- PHOTO 01: finished monitor at an angle from the front, Johnny on the island -->
-  <img src="../case/images/model.png" alt="JC-1 Mini CRT">
+  <img src="images/finished-johnny.jpg" alt="JC-1 Mini CRT with Johnny on his island">
   <p class="foot">github.com/Skillos/jc1-mini-crt<br>
   Firmware GPLv3, case CC BY-NC-SA 4.0. No game data included.</p>
 </div>
@@ -76,6 +82,14 @@ inserts need a soldering iron.</p>
   <li>A drop of glue (super glue or PVA) for the button and knobs</li>
   <li>Computer with Chrome or Edge and a USB-C data cable</li>
 </ul>
+
+<div class="row4">
+  <img src="images/saver-rain.jpg" alt="Rain screensaver">
+  <img src="images/saver-plasma.jpg" alt="Plasma screensaver">
+  <img src="images/saver-stars.jpg" alt="Starfield screensaver">
+  <img src="images/saver-tunnel.jpg" alt="Tunnel screensaver">
+</div>
+<p class="cap" style="text-align:center">Four of the ten screensavers: Rain, Plasma, Starfield, Tunnel.</p>
 </section>
 
 <section>
@@ -107,7 +121,8 @@ the exact part name if a link is gone.</p>
   <tr><td>5 mm LED</td><td>1</td><td>Optional, decoration only, not connected.</td></tr>
   <tr><td>PLA filament</td><td></td><td>Grey (about 150 g) and black (a few grams for the logo).</td></tr>
 </table>
-<!-- PHOTO 09: all purchased parts laid out: board, amplifier, speaker, USB cable, SD card, wires, inserts, screws, LED -->
+<img class="wide" src="images/parts-purchased.jpg" alt="Purchased parts">
+<p class="cap" style="text-align:center">Display board, amplifier, speaker, USB-C extension, Dupont wires, heat-set inserts and screws.</p>
 </section>
 
 <section>
@@ -140,8 +155,8 @@ Because the logo shares the first layers with the front, this needs a
 multi-colour setup such as an AMS. Without one, print the front alone in
 grey (the logo pocket stays empty, which also looks fine) or fill the pocket
 with paint.</p>
-<!-- PHOTO 02: printed parts laid out on the table, all eleven parts -->
-<!-- PHOTO 10: front face on the build plate right after printing, logo in black -->
+<img class="wide" src="images/parts-printed.jpg" alt="Printed parts">
+<p class="cap" style="text-align:center">Printed parts: front with logo, back, display brackets, speaker bracket, USB clamp, button, knobs (stand not shown), plus the LED.</p>
 
 <div class="row">
   <img src="../case/images/front.png" alt="Front">
@@ -182,7 +197,8 @@ blue corners), then Johnny on his island. Error colours:</p>
   <tr><td>orange</td><td>game data missing on the card</td></tr>
   <tr><td>backlight blinking</td><td>display could not be set up</td></tr>
 </table>
-<!-- PHOTO 11: bare board on the desk showing Johnny, before assembly -->
+<img class="wide" src="images/wiring-test.jpg" alt="Test setup on the desk">
+<p class="cap" style="text-align:center">Test on the desk: board, amplifier and speaker connected before anything goes into the case.</p>
 </section>
 
 <section>
@@ -192,7 +208,7 @@ back of the board. Nothing has to be soldered if your amplifier came with
 pins already soldered on (otherwise solder the pin header first).</p>
 <div class="warn"><b>Unplug USB before wiring.</b> Do not use the pins
 33 to 37: they belong to the PSRAM.</div>
-<img class="wide" src="wiring.png" alt="Wiring diagram">
+<img class="full" src="wiring.png" alt="Wiring diagram">
 <table>
   <tr><th>MAX98357A</th><th>Board</th><th>Where</th></tr>
   <tr><td>Vin</td><td>5V</td><td>bottom row, far right</td></tr>
@@ -203,7 +219,8 @@ pins already soldered on (otherwise solder the pin header first).</p>
 </table>
 <p>GAIN and SD stay unconnected (amplifier on, mono, 9 dB). Speaker: red wire
 to <b>+</b>, black wire to <b>−</b> of the screw terminal.</p>
-<!-- PHOTO 12: close-up of the pin header with the five wires plugged in -->
+<img class="wide" src="images/pin-header.jpg" alt="Pin header with the five wires">
+<p class="cap" style="text-align:center">The five wires on the pin header, as in the table above.</p>
 </section>
 
 <section>
@@ -212,35 +229,39 @@ to <b>+</b>, black wire to <b>−</b> of the screw terminal.</p>
   <li><b>Heat-set inserts.</b> Press the 14 inserts in with the soldering iron:
     front (4 display bosses, 4 case bosses, 2 speaker posts, 2 from outside
     into the two ribs on the bottom) and back (2 in the USB block, from the front).
-    <!-- PHOTO 03: heat inserts being set with the soldering iron --></li>
+    <img class="wide" src="images/inserts.jpg" alt="Inserts in front and back"></li>
   <li><b>Display.</b> Lay the display glass first into the glass pocket of the
     front, USB-C of the board on the right (seen from the back). Put the two
     brackets with their centring pins onto the standoffs of the board and
     screw them on, 2x M3 x 10 each. The bracket presses the glass gently.
     No glue.
-    <!-- PHOTO 04: display in the front with both brackets screwed in --></li>
+    <div class="row"><img src="images/board-brackets.jpg" alt="Brackets on the board">
+    <img src="images/board-in-front.jpg" alt="Display screwed into the front"></div></li>
   <li><b>Speaker.</b> Place the speaker on the left side wall with the sound
     side towards the grille. Screw the speaker bracket on with 2x M3 x 10.
-    <!-- PHOTO 05: speaker and bracket in place --></li>
+    <img class="wide" src="images/speaker-bracket.jpg" alt="Speaker bracket in place"></li>
   <li><b>USB socket.</b> Push the USB-C socket from the front into the holder
     block of the back part. Put the clamp over the ribbon cable and screw it on
     with 2x M3 x 10. Plug the right-angle plug into the board.
-    <!-- PHOTO 06: back part with USB socket, clamp and amplifier --></li>
+    <div class="row"><img src="images/usb-clamp.jpg" alt="USB socket in the holder block">
+    <img src="images/back-amplifier.jpg" alt="Clamp and amplifier in the back part"></div></li>
   <li><b>Amplifier.</b> Connect the speaker and the five wires (section 5), then
     slide the amplifier from the top into the two rails of the back part. It
     stands on the USB block and only goes in part of the way, that is fine.</li>
   <li><b>Close the case.</b> Insert the SD card. Put the back on and screw it
-    on with 4x M3 x 10 from behind.
-    <!-- PHOTO 07: open case with all wires plugged in, just before closing --></li>
+    on with 4x M3 x 10 from behind.</li>
   <li><b>Decoration.</b> Glue the button and the two knobs into their holes on
     the front. Push the LED in from the inside (its collar rests on the inside).</li>
   <li><b>Stand.</b> Screw the stand to the bottom with 2x M3 x 10 from below.
-    The screw heads sit deep in the shaft, so you need the long hex key.
-    <!-- PHOTO 08: stand from below with the two screws --></li>
+    The screw heads sit deep in the shaft, so you need the long hex key.</li>
 </ol>
 <div class="row">
   <img src="../case/images/usb-holder.png" alt="USB holder block">
   <img src="../case/images/stand-bottom.png" alt="Stand from below">
+</div>
+<div class="row">
+  <img src="images/finished-off.jpg" alt="Finished monitor, front">
+  <img src="images/finished-back.jpg" alt="Finished monitor, back">
 </div>
 </section>
 
@@ -258,7 +279,7 @@ to <b>+</b>, black wire to <b>−</b> of the screw terminal.</p>
   <tr><td>Clock: Wi-Fi</td><td>choose your network and type the password</td></tr>
   <tr><td>Story day (top right)</td><td>Johnny's story runs over 11 days, one step for every new calendar day the monitor runs, and starts again by itself after day 11. <i>Restart</i> (tap twice) begins again at day 1 (the monitor restarts briefly, so the island and raft match day 1).</td></tr>
 </table>
-<!-- PHOTO 13: settings page on the display, finger on the screen -->
+<img src="images/settings-page.jpg" alt="Settings page on the display" style="height:80mm">
 
 <h3>Recommended first steps</h3>
 <ol>
@@ -273,7 +294,7 @@ to <b>+</b>, black wire to <b>−</b> of the screw terminal.</p>
 <code>http://192.168.1.50</code>. Open it on any phone or computer in your home
 network to change the same settings. There is no password, so only use it at
 home. Tip: give the monitor a fixed IP address in your router.</p>
-<!-- PHOTO 14: web page on a phone next to the monitor -->
+<img src="images/web-page.jpg" alt="Web page on a phone" style="height:80mm">
 
 <h3>Without Wi-Fi</h3>
 <p>Set the clock on the display, or put a text file <code>time.txt</code> with

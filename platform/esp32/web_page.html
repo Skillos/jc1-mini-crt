@@ -23,8 +23,10 @@
   select { flex:1; }
   button.on { background:var(--accent); color:#18140c; }
   .seg { display:flex; gap:8px; }
-  .slider { flex:1; display:flex; align-items:center; gap:12px; }
-  input[type=range] { flex:1; accent-color:var(--accent); }
+  .slider { flex:1; display:flex; align-items:center; gap:12px; min-width:0; }
+  input[type=range] { flex:1; min-width:0; accent-color:var(--accent); }
+  @media (max-width:420px) { .row label { flex-basis:90px; } .row { gap:10px; }
+                             .slider { gap:8px; } .val { width:44px; } }
   .val { width:56px; text-align:right; font-variant-numeric:tabular-nums; }
   footer { margin-top:18px; }
   h2 { font-size:16px; font-weight:600; margin:26px 0 10px; }

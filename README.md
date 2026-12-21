@@ -5,8 +5,12 @@ Castaway** on an ESP32-S3 touch display, plus ten original screensavers.
 It keeps time over Wi-Fi, follows day and night like the original, plays
 the sounds through a small speaker and can be controlled from a web page.
 
-<!-- PHOTO 01: finished monitor at an angle from the front, Johnny on the island -->
-![JC-1 Mini CRT](case/images/model.png)
+<p>
+<img src="docs/images/finished-johnny.jpg" alt="JC-1 Mini CRT with Johnny on his island" width="360">
+<img src="docs/images/demo.gif" alt="Johnny Castaway running on the JC-1" width="480">
+</p>
+
+[Short video (MP4)](docs/images/demo.mp4) · [Build guide (PDF)](docs/build-guide.pdf)
 
 > **No game data included.** Johnny Castaway is © Sierra/Dynamix. You need
 > the two data files from your own copy of the original screensaver
@@ -25,6 +29,13 @@ the sounds through a small speaker and can be controlled from a web page.
 - Sound through a MAX98357A amplifier and a small speaker
 - Settings on the display (long press) and on a web page in your home network
 - Case designed in Autodesk Fusion, fully parametric, prints without supports
+
+<p>
+<img src="docs/images/saver-rain.jpg" alt="Rain" width="200">
+<img src="docs/images/saver-plasma.jpg" alt="Plasma" width="200">
+<img src="docs/images/saver-stars.jpg" alt="Starfield" width="200">
+<img src="docs/images/saver-tunnel.jpg" alt="Tunnel" width="200">
+</p>
 
 ## What you need
 
@@ -104,6 +115,11 @@ page (for example `http://192.168.1.50`). The page has the same settings
 plus "Use time from this device". There is no password, so only use it in
 your home network. The Wi-Fi password is never shown. Tip: give the monitor a
 fixed IP address in your router.
+
+<p>
+<img src="docs/images/settings-page.jpg" alt="Settings on the display" width="300">
+<img src="docs/images/web-page.jpg" alt="Web page on a phone" width="220">
+</p>
 
 **Without Wi-Fi:** set the clock on the display, or put a file `time.txt`
 with `YYYY-MM-DD HH:MM` (local time) on the SD card. It is read at startup

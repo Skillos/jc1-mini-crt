@@ -7,7 +7,7 @@ trim line in a second colour.
 
 ![Model](images/model.png)
 
-<!-- PHOTO 02: printed parts laid out on the table, all eleven parts -->
+<img src="../docs/images/parts-printed.jpg" alt="Printed parts" width="600">
 
 ## Contents
 
@@ -62,32 +62,35 @@ mounting tabs 44 mm) and Dupont wires. See the main [README](../README.md).
 1. Set the heat inserts with a soldering iron: front (display bosses,
    case bosses, speaker posts, from outside into the two bottom ribs) and
    back (USB block, from the front).
-   <!-- PHOTO 03: heat inserts being set with the soldering iron -->
+   <img src="../docs/images/inserts.jpg" alt="Inserts in front and back" width="480">
 2. Lay the display glass first into the glass pocket. Put the brackets with
    their centring pins onto the standoffs of the board, 2x M3 x 10 each.
    The bosses are 0.1 mm shorter, so the bracket presses the glass gently.
    No glue.
-   <!-- PHOTO 04: display in the front with both brackets screwed in -->
+   <img src="../docs/images/board-brackets.jpg" alt="Brackets on the board" width="380">
+   <img src="../docs/images/board-in-front.jpg" alt="Display screwed into the front" width="380">
 3. Speaker on the left side wall (sound towards the grille), bracket with
    2x M3 x 10.
-   <!-- PHOTO 05: speaker and bracket in place -->
+   <img src="../docs/images/speaker-bracket.jpg" alt="Speaker bracket in place" width="480">
 4. Back: push the USB socket from the front into the holder block, put the
    clamp over the ribbon cable, 2x M3 x 10. Slide the amplifier from the top
    into the rails, it stands on the USB block.
-   <!-- PHOTO 06: back part with USB socket, clamp and amplifier -->
+   <img src="../docs/images/usb-clamp.jpg" alt="USB socket in the holder block" width="280">
+   <img src="../docs/images/back-amplifier.jpg" alt="Clamp and amplifier in the back part" width="280">
 5. Plug in all wires (see [wiring](../docs/wiring.png)), put the back on,
    4x M3 x 10 from behind.
-   <!-- PHOTO 07: open case with all wires plugged in, just before closing -->
 6. The logo is already in the front from the print. Glue button and knobs
    into their holes, push the LED in from inside (its collar rests inside).
 7. Screw the stand to the bottom with 2x M3 x 10 from below. The screw heads
    sit deep in the shaft, 4 mm below the case bottom: use a hex key with a
    long shaft.
-   <!-- PHOTO 08: stand from below with the two screws -->
 
 ![Back](images/back.png)
 ![USB holder](images/usb-holder.png)
 ![Stand from below](images/stand-bottom.png)
+
+<img src="../docs/images/finished-off.jpg" alt="Finished, front" width="300">
+<img src="../docs/images/finished-back.jpg" alt="Finished, back" width="300">
 
 ## Design notes
 
